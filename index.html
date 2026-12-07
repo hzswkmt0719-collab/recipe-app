@@ -3013,7 +3013,7 @@
           }
         };
 
-        var apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(activeKey);
+        var apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=' + encodeURIComponent(activeKey);
 
         try {
           var response = await fetchWithBackoff(apiUrl, {
