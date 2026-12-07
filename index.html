@@ -3013,14 +3013,22 @@
           }
         };
 
-        var apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=' + encodeURIComponent(activeKey);
+        var apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent';
 
-        try {
-          var response = await fetchWithBackoff(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          }, 2);
+try {
+  var response = await fetch(apiUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': activeKey
+    },
+    body: JSON.stringify(payload)
+  });
+  if (!response.ok) {
+    var errData = await response.json().catch(function () { return {}; });
+    var errMsg = (errData && errData.error && errData.error.message) ? errData.error.message : '';
+    throw new Error('HTTP ' + response.status + (errMsg ? ' / ' + errMsg : ''));
+  }
 
           var result = await response.json();
           var text = result && result.candidates && result.candidates[0] &&
