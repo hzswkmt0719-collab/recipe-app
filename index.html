@@ -1,0 +1,3373 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="俺のレシピ図鑑">
+  <meta name="theme-color" content="#0f172a">
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
+  <link id="favicon-link" rel="icon" type="image/png" href="">
+  <title>俺のレシピ図鑑（全62品＋AI作成）</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #263449;
+      --surface-3: #334155;
+      --text: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --orange: #f97316;
+      --orange-dark: #ea580c;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* Sticky Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding-top: env(safe-area-inset-top);
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .header-inner {
+      padding: 10px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #f97316, #ea580c 55%, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.35);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .count-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.18);
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-head:active {
+      transform: scale(0.95);
+    }
+
+    .btn-drink {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-gacha {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+
+    .btn-settings {
+      background: var(--surface);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+    }
+
+    /* Category Tabs */
+    .cat-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .cat-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tab {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .cat-tab.active {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      border-color: #f97316;
+    }
+
+    .cat-tab .tab-num {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.45);
+      color: var(--text-muted);
+    }
+
+    .cat-tab.active .tab-num {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    /* Main */
+    main {
+      padding: 16px 0 100px;
+    }
+
+    /* Filter Panel */
+    .filter-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 34px 10px 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.show {
+      display: inline-flex;
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-count {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fdba74;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+      white-space: nowrap;
+    }
+
+    .btn-reset {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fb923c;
+      padding: 7px 10px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .btn-reset.show {
+      display: inline-block;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      transition: all 0.14s ease;
+    }
+
+    .filter-chip.active {
+      background: var(--orange);
+      color: #ffffff;
+      border-color: var(--orange);
+    }
+
+    /* Recipe Grid */
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .recipe-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .recipe-grid {
+        grid-template-columns: 1fr;
+      }
+      .brand-title {
+        font-size: 16px;
+      }
+      .btn-head {
+        padding: 7px 9px;
+        font-size: 11.5px;
+      }
+    }
+
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .recipe-card.is-custom-card {
+      border-color: rgba(167, 139, 250, 0.55);
+      background: linear-gradient(180deg, #1e293b 0%, #241f3d 100%);
+    }
+
+    .recipe-card:hover {
+      border-color: rgba(249, 115, 22, 0.65);
+      transform: translateY(-2px);
+    }
+
+    .recipe-card:active {
+      transform: scale(0.985);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-morning { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .badge-lunch   { background: rgba(249, 115, 22, 0.16); color: #fdba74; border-color: rgba(249, 115, 22, 0.35); }
+    .badge-dinner  { background: rgba(251, 113, 133, 0.16); color: #fda4af; border-color: rgba(251, 113, 133, 0.35); }
+    .badge-prep    { background: rgba(129, 140, 248, 0.16); color: #a5b4fc; border-color: rgba(129, 140, 248, 0.35); }
+    .badge-udon    { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .badge-iron    { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .badge-custom  { background: rgba(167, 139, 250, 0.22); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.45); }
+
+    .fav-btn-card {
+      font-size: 18px;
+      line-height: 1;
+      padding: 2px 4px;
+    }
+
+    .fav-btn-card:active {
+      transform: scale(0.85);
+    }
+
+    .card-title {
+      margin: 8px 0 6px;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      color: var(--text-sub);
+    }
+
+    .card-footer {
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .card-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cost-text {
+      color: #fdba74;
+      font-weight: 800;
+    }
+
+    .link-more {
+      color: #fb923c;
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: none;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+    }
+
+    .empty-state.show {
+      display: block;
+    }
+
+    .empty-state-btn {
+      margin-top: 12px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--orange);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    /* FAB */
+    .fab-create {
+      position: fixed;
+      right: 16px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      box-shadow: 0 10px 26px rgba(249, 115, 22, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    .fab-create:active {
+      transform: scale(0.95);
+    }
+
+    /* Footer */
+    .app-footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 16px calc(86px + env(safe-area-inset-bottom));
+      max-width: 1120px;
+      margin: 0 auto;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (max-width: 620px) {
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal-box {
+        border-radius: 24px 24px 0 0 !important;
+        max-height: 92vh !important;
+      }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .modal-header.bg-drink    { background: linear-gradient(135deg, #059669, #0d9488); border-bottom: none; }
+    .modal-header.bg-gacha    { background: linear-gradient(135deg, #d97706, #ea580c); border-bottom: none; }
+    .modal-header.bg-ai       { background: linear-gradient(135deg, #7c3aed, #ea580c); border-bottom: none; }
+    .modal-header.bg-settings { background: linear-gradient(135deg, #334155, #1e293b); }
+
+    .modal-title {
+      margin: 6px 0 4px;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+
+    .modal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .modal-body {
+      padding: 16px 18px calc(22px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-fav-modal {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-sub);
+    }
+
+    .btn-fav-modal.is-fav {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
+    .btn-del-modal {
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(251, 113, 133, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.4);
+    }
+
+    .storage-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    /* Ingredients & Multiplier */
+    .ing-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mult-group {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .mult-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .mult-btn.active {
+      background: var(--orange);
+      color: #ffffff;
+    }
+
+    .ing-group-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin: 10px 0 6px;
+    }
+
+    .ing-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .ing-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ing-item:last-child {
+      border-bottom: none;
+    }
+
+    .ing-item.checked {
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .ing-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ing-checkbox {
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      border: 2px solid #475569;
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .ing-item.checked .ing-checkbox {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .ing-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ing-amount {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fdba74;
+      flex-shrink: 0;
+    }
+
+    .ing-item.checked .ing-name,
+    .ing-item.checked .ing-amount {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+
+    /* Steps */
+    .step-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .step-item.prep-style {
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .step-item.eat-style {
+      background: rgba(249, 115, 22, 0.08);
+      border-color: rgba(249, 115, 22, 0.3);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--orange);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-item.prep-style .step-num { background: #0284c7; }
+
+    /* Tip Box */
+    .tip-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .tip-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: #fcd34d;
+      margin-bottom: 4px;
+    }
+
+    .tip-text {
+      margin: 0;
+      font-size: 13px;
+      color: #fef3c7;
+      white-space: pre-line;
+      line-height: 1.65;
+    }
+
+    /* Forms (AI & Settings) */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--text-sub);
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--orange);
+    }
+
+    .ai-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .ai-chip.active {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #8b5cf6;
+    }
+
+    .btn-ai-submit {
+      width: 100%;
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #7c3aed, #ea580c);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .ai-loading-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .ai-loading-box.show {
+      display: flex;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(167, 139, 250, 0.3);
+      border-top-color: #a78bfa;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .ai-error-box {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(251, 113, 133, 0.16);
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      color: #fda4af;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .ai-error-box.show {
+      display: block;
+    }
+
+    .ai-nokey-banner {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .ai-nokey-banner.show {
+      display: flex;
+    }
+
+    .btn-goto-settings {
+      align-self: flex-start;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--orange);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    /* Settings */
+    .key-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .status-badge {
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .status-badge.ok {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-badge.unset {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .key-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .key-input-wrap .form-input {
+      padding-right: 52px;
+    }
+
+    .key-toggle-btn {
+      position: absolute;
+      right: 8px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      background: var(--surface-3);
+    }
+
+    .settings-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-save-key {
+      flex: 1 1 150px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: var(--emerald);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+
+    .btn-delete-key {
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(251, 113, 133, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .guide-box {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 12px;
+      color: #bae6fd;
+      line-height: 1.65;
+    }
+
+    .guide-box ol {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    /* Drink Cards */
+    .drink-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .drink-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .drink-name {
+      font-size: 14px;
+      font-weight: 900;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .drink-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    /* Gacha */
+    .gacha-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 480px) {
+      .gacha-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .gacha-opt-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .gacha-cost-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-weight: 900;
+      color: #6ee7b7;
+      font-size: 13px;
+    }
+
+    .gacha-cost-banner.show {
+      display: flex;
+    }
+
+    .gacha-card {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .gacha-card:hover {
+      border-color: var(--orange);
+    }
+
+    .btn-spin {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f97316, #f59e0b);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: #f97316;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.22s ease;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast -->
+  <div id="toast-wrap" class="toast-wrap"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">🍳</div>
+          <div style="min-width:0;">
+            <div class="brand-title-row">
+              <h1 class="brand-title">俺のレシピ図鑑</h1>
+              <span id="total-count-pill" class="count-pill">全62品</span>
+            </div>
+            <p class="brand-sub">焼肉のたれ大歓迎・NG食材除外・AIレシピ作成対応</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="open-drink-btn" type="button" class="btn-head btn-drink">
+            <span>🥤</span><span>飲み物</span>
+          </button>
+          <button id="open-gacha-btn" type="button" class="btn-head btn-gacha">
+            <span>🎲</span><span>ガチャ</span>
+          </button>
+          <button id="open-settings-btn" type="button" class="btn-head btn-settings" aria-label="設定">
+            <span>⚙️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <nav id="cat-tabs" class="cat-tabs" aria-label="カテゴリー切り替え"></nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="container">
+    <section class="filter-panel">
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="search-input" class="search-input" type="text" placeholder="料理名・食材・調味料で検索（例：焼肉のたれ、カレールー、豚こま）">
+          <button id="clear-search-btn" type="button" class="search-clear" aria-label="検索クリア">✕</button>
+        </div>
+        <div class="result-meta">
+          <span id="result-count" class="result-count">62品 表示中</span>
+          <button id="reset-filters-btn" type="button" class="btn-reset">条件リセット</button>
+        </div>
+      </div>
+
+      <div id="filter-chips" class="chip-list"></div>
+    </section>
+
+    <section id="recipe-grid" class="recipe-grid"></section>
+
+    <section id="empty-state" class="empty-state">
+      <div style="font-size:36px;">🍽️</div>
+      <p style="font-weight:900; margin:8px 0 4px;">条件に合うレシピが見つかりませんでした</p>
+      <p style="font-size:12px; color:#94a3b8; margin:0;">検索ワードを変えるか、右下の「✨ ＋ レシピ作成」でAIに作ってもらえます！</p>
+      <button id="empty-reset-btn" type="button" class="empty-state-btn">すべてのレシピを表示する</button>
+    </section>
+  </main>
+
+  <!-- Floating Action Button -->
+  <button id="fab-create-btn" type="button" class="fab-create" aria-label="AIでレシピを作成">
+    <span>✨</span><span>＋ レシピ作成</span>
+  </button>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div>※本アプリのレシピ・飲み物ガイドおよび「★ 鉄分・栄養意識」バッジは、一般的な食材選びの参考情報です。医師・管理栄養士による医学的指導ではないため、体調や貧血のケアについては医療機関や専門家にもご相談ください。</div>
+    <div style="margin-top:4px; color:#64748b;">お気に入り・材料チェック・AI作成レシピ・APIキーはこの端末のブラウザ内に自動保存されます。</div>
+  </footer>
+
+  <!-- Modal 1: Recipe Detail -->
+  <div id="recipe-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div style="min-width:0;">
+          <div id="modal-badges" class="badge-row"></div>
+          <h2 id="modal-title" class="modal-title"></h2>
+          <div id="modal-meta" class="modal-meta"></div>
+        </div>
+        <button id="close-recipe-modal" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-actions-row">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button id="modal-fav-btn" type="button" class="btn-fav-modal"></button>
+            <button id="modal-del-btn" type="button" class="btn-del-modal" style="display:none;"></button>
+          </div>
+          <span id="modal-storage" class="storage-pill" style="display:none;"></span>
+        </div>
+
+        <div>
+          <div class="ing-header">
+            <h3 id="modal-servings-label" class="section-h3">🥕 材料（1人前）</h3>
+            <div class="mult-group" role="group" aria-label="分量倍率">
+              <button type="button" class="mult-btn active" data-mult="1">1人前</button>
+              <button type="button" class="mult-btn" data-mult="2">2人前</button>
+              <button type="button" class="mult-btn" data-mult="3">3人前</button>
+              <button type="button" class="mult-btn" data-mult="4">4人前</button>
+            </div>
+          </div>
+          <p style="font-size:11px; color:#94a3b8; margin:4px 0 8px;">タップしてチェックを入れながら買い物・調理できます</p>
+          <div id="modal-ingredients"></div>
+        </div>
+
+        <div id="modal-steps"></div>
+
+        <div class="tip-box">
+          <div class="tip-title">💡 ワンポイント＆味変アレンジ</div>
+          <p id="modal-tip" class="tip-text"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: AI Recipe Generator -->
+  <div id="ai-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-header bg-ai">
+        <div>
+          <h2 class="modal-title" style="margin:0;">✨ AIレシピ作成</h2>
+          <p style="margin:3px 0 0; font-size:12px; color:#f3e8ff;">料理名や食材を入れるだけ！好み・NG食材・予算を自動で守って作成</p>
+        </div>
+        <button id="close-ai-modal" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="ai-form-wrap" style="display:flex; flex-direction:column; gap:14px;">
+          <div id="ai-nokey-banner" class="ai-nokey-banner">
+            <div>⚠️ 外部サイト（GitHub Pages等）でAIレシピ作成を使うには、右上の「⚙️ 設定」からご自身のGemini APIキー（無料）をこのiPhoneに保存してください。</div>
+            <button id="ai-goto-settings-btn" type="button" class="btn-goto-settings">⚙️ 今すぐAPIキーを設定する</button>
+          </div>
+
+          <div class="form-group">
+            <label for="ai-dish-input" class="form-label">作りたい料理名・使いたい食材</label>
+            <input id="ai-dish-input" class="form-input" type="text" placeholder="例：豚バラ大根、ガーリックチャーハン、鶏むね肉とキャベツ">
+          </div>
+
+          <div class="form-group">
+            <label for="ai-category-select" class="form-label">カテゴリー</label>
+            <select id="ai-category-select" class="form-select">
+              <option value="morning">🌅 朝ごはん（軽め・別盛りスタイル）</option>
+              <option value="lunch">☀️ 昼ごはん（お弁当・時短向け）</option>
+              <option value="dinner" selected>🌙 夜ごはん（ガッツリメイン）</option>
+              <option value="prep">📦 作り置きおかず</option>
+              <option value="udon">🍜 作り置きうどん</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ai-note-input" class="form-label">追加の要望（任意）</label>
+            <input id="ai-note-input" class="form-input" type="text" placeholder="例：焼肉のたれを使いたい、10分以内、お弁当OK">
+          </div>
+
+          <div id="ai-pref-chips" class="chip-list">
+            <button type="button" class="ai-chip" data-pref="焼肉のたれ活用">🔥 焼肉のたれ活用</button>
+            <button type="button" class="ai-chip" data-pref="10分以内">⚡ 10分以内</button>
+            <button type="button" class="ai-chip" data-pref="レンジ中心">📡 レンジ中心</button>
+            <button type="button" class="ai-chip" data-pref="冷凍野菜プラス">🥬 冷凍野菜プラス</button>
+            <button type="button" class="ai-chip" data-pref="お弁当OK">🍱 お弁当OK</button>
+          </div>
+
+          <div id="ai-error-box" class="ai-error-box"></div>
+
+          <button id="ai-generate-btn" type="button" class="btn-ai-submit">✨ レシピを作成する</button>
+        </div>
+
+        <div id="ai-loading-box" class="ai-loading-box">
+          <div class="spinner"></div>
+          <div style="font-weight:900; font-size:15px; color:#ddd6fe;">あなた専用の節約レシピを考案中...</div>
+          <div style="font-size:12px; color:#94a3b8;">NG食材を除外して、手持ち調味料と正確な分量を計算しています</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Morning Drink Guide -->
+  <div id="drink-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="modal-header bg-drink">
+        <div>
+          <h2 class="modal-title" style="margin:0;">🥤 朝の飲み物ガイド（ヨーグルト系なし）</h2>
+          <p style="margin:3px 0 0; font-size:12px; color:#d1fae5;">ドラッグストア・業務スーパーで買える朝ごはんの最強パートナー</p>
+        </div>
+        <button id="close-drink-modal" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="drink-card">
+          <div class="drink-head">
+            <h3 class="drink-name">🍊 100%オレンジ / グレープフルーツジュース</h3>
+            <span class="badge badge-lunch">ビタミンC最強</span>
+          </div>
+          <p class="drink-desc">コップ1杯で手軽にビタミンCを補給でき、卵・納豆・小松菜などの鉄分吸収をサポートすると言われています。1L紙パックならコスパも良好。</p>
+        </div>
+
+        <div class="drink-card">
+          <div class="drink-head">
+            <h3 class="drink-name">🥛 調整豆乳（1Lパック）</h3>
+            <span class="badge badge-iron">鉄分・たんぱく質</span>
+          </div>
+          <p class="drink-desc">ヨーグルトや牛乳の代わりに大活躍！植物性たんぱく質と鉄分が摂れて、トーストにも和食にも合います。作り置き「豆乳担々風うどん」にも使い回せて無駄ゼロ。</p>
+        </div>
+
+        <div class="drink-card">
+          <div class="drink-head">
+            <h3 class="drink-name">🍅 無塩トマト / 野菜ジュース</h3>
+            <span class="badge badge-dinner">野菜不足カバー</span>
+          </div>
+          <p class="drink-desc">生野菜を食べる時間がない朝でも、1杯飲むだけでリコピンやビタミンを手軽に補えます。ベーコンチーズトーストなど洋風の朝と相性抜群。</p>
+        </div>
+
+        <div class="drink-card">
+          <div class="drink-head">
+            <h3 class="drink-name">🍵 麦茶・ルイボスティー（ノンカフェイン）</h3>
+            <span class="badge badge-morning">食事中OK・最安</span>
+          </div>
+          <p class="drink-desc">タンニン・カフェインを含まないため食事中でも鉄分の吸収を妨げにくい定番ドリンク。ティーバッグでまとめて作れば1L数円で圧倒的に節約できます。</p>
+        </div>
+
+        <div class="drink-card">
+          <div class="drink-head">
+            <h3 class="drink-name">🍇 鉄分強化の果実・プルーン系ドリンク</h3>
+            <span class="badge badge-prep">お助け1本</span>
+          </div>
+          <p class="drink-desc">ドラッグストアで買える「1日分の鉄分」系フルーツドリンク（ヨーグルト不使用の果汁タイプ）。食欲がない朝や忙しい日のお助けアイテムに最適です。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Today's Menu Gacha -->
+  <div id="gacha-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-header bg-gacha">
+        <div>
+          <h2 class="modal-title" style="margin:0;">🎲 今日の献立ガチャ</h2>
+          <p style="margin:3px 0 0; font-size:12px; color:#ffedd5;">朝・昼・夜を一発選出＆1日の目安食費を計算！</p>
+        </div>
+        <button id="close-gacha-modal" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="gacha-options">
+          <label class="gacha-opt-label"><input id="gacha-prio-soup" type="checkbox"><span>🌅 朝は汁物付き優先</span></label>
+          <label class="gacha-opt-label"><input id="gacha-prio-toast" type="checkbox"><span>🍞 朝はトースト優先</span></label>
+          <label class="gacha-opt-label"><input id="gacha-prio-udon" type="checkbox"><span>🍜 うどん作り置き優先</span></label>
+          <label class="gacha-opt-label"><input id="gacha-prio-curry" type="checkbox"><span>🍛 カレー系優先</span></label>
+          <label class="gacha-opt-label"><input id="gacha-prio-iron" type="checkbox"><span>★ 鉄分メニュー多め</span></label>
+        </div>
+
+        <div id="gacha-cost-banner" class="gacha-cost-banner">
+          <span>💰 朝・昼・夜の合計目安食費</span>
+          <span id="gacha-total-cost" style="font-size:16px;"></span>
+        </div>
+
+        <div id="gacha-results" style="display:flex; flex-direction:column; gap:10px; min-height:190px; justify-content:center;"></div>
+
+        <button id="spin-gacha-btn" type="button" class="btn-spin">🎰 もう一回回す！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Settings (API Key & iPhone Local Storage) -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-header bg-settings">
+        <div>
+          <h2 class="modal-title" style="margin:0;">⚙️ 設定（iPhoneローカル保存）</h2>
+          <p style="margin:3px 0 0; font-size:12px; color:#cbd5e1;">APIキーはこの端末内だけに保存され、GitHubには一切送信されません</p>
+        </div>
+        <button id="close-settings-modal" type="button" class="modal-close" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="key-status-row">
+          <span>🔑 Gemini APIキー状態</span>
+          <span id="api-key-status-badge" class="status-badge unset">⚠️ 未設定</span>
+        </div>
+
+        <div class="form-group">
+          <label for="api-key-input" class="form-label">Gemini APIキー（AIレシピ作成用）</label>
+          <div class="key-input-wrap">
+            <input id="api-key-input" class="form-input" type="password" placeholder="AIzaSy..." autocomplete="off">
+            <button id="toggle-key-vis-btn" type="button" class="key-toggle-btn">表示</button>
+          </div>
+        </div>
+
+        <div class="settings-btn-row">
+          <button id="save-key-btn" type="button" class="btn-save-key">💾 この端末に保存</button>
+          <button id="delete-key-btn" type="button" class="btn-delete-key">🗑️ キーを削除</button>
+        </div>
+
+        <div class="guide-box">
+          <div style="font-weight:900;">📘 無料APIキーの取得＆ホーム画面追加ガイド</div>
+          <ol>
+            <li>Safariで <strong>aistudio.google.com</strong> を開き、Googleアカウントでログインして「Get API key」→「Create API key」で無料キーを発行します。</li>
+            <li>コピーしたキーを上の欄に貼り付けて「💾 この端末に保存」を押すと、GitHub Pages公開版でもAI作成が動きます。</li>
+            <li>Safari下の共有ボタン（□↑）→「ホーム画面に追加」を押すと、専用の🍳アイコンでアプリのように起動できます。</li>
+          </ol>
+        </div>
+
+        <div class="key-status-row" style="font-size:12px; color:#cbd5e1;">
+          <span>📊 保存データ</span>
+          <span id="backup-stats-text">お気に入り：0件 ／ AI作成：0件</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'ore_no_recipe_62_stable_v2';
+      var API_KEY_STORAGE = 'ore_recipe_gemini_api_key';
+
+      // Offscreen Canvasで180x180のiPhoneホーム画面用PNGアイコンを自動生成
+      function generateAppIcon() {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = 180;
+          canvas.height = 180;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          var grad = ctx.createLinearGradient(0, 0, 180, 180);
+          grad.addColorStop(0, '#f97316');
+          grad.addColorStop(0.55, '#ea580c');
+          grad.addColorStop(1, '#f59e0b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 180, 180);
+
+          // フライパン本体
+          ctx.fillStyle = '#1c1917';
+          ctx.beginPath();
+          ctx.arc(82, 78, 45, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 持ち手
+          ctx.strokeStyle = '#1c1917';
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(116, 108);
+          ctx.lineTo(148, 134);
+          ctx.stroke();
+
+          // 白身
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(82, 78, 30, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 黄身
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(84, 76, 14, 0, Math.PI * 2);
+          ctx.fill();
+
+          // ハイライト
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ctx.beginPath();
+          ctx.arc(79, 71, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          // ラベル
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('俺レシピ', 90, 162);
+
+          var pngUrl = canvas.toDataURL('image/png');
+          var appleLink = document.getElementById('apple-touch-icon-link');
+          var favLink = document.getElementById('favicon-link');
+          if (appleLink) appleLink.href = pngUrl;
+          if (favLink) favLink.href = pngUrl;
+        } catch (e) {}
+      }
+
+      function getSavedApiKey() {
+        try {
+          var k = localStorage.getItem(API_KEY_STORAGE);
+          if (k && k.trim()) return k.trim();
+        } catch (e) {}
+        return '';
+      }
+
+      var CATEGORIES = [
+        { id: 'all',     label: 'すべて',     icon: '📚' },
+        { id: 'morning', label: '朝',         icon: '🌅' },
+        { id: 'lunch',   label: '昼',         icon: '☀️' },
+        { id: 'dinner',  label: '夜',         icon: '🌙' },
+        { id: 'prep',    label: '作り置き',   icon: '📦' },
+        { id: 'udon',    label: 'うどん',     icon: '🍜' },
+        { id: 'fav',     label: 'お気に入り', icon: '❤️' }
+      ];
+
+      var QUICK_FILTERS = [
+        { id: 'iron',     label: '★ 鉄分・栄養意識' },
+        { id: 'yakiniku', label: '🔥 焼肉のたれ' },
+        { id: 'curry',    label: '🍛 カレー' },
+        { id: 'toast',    label: '🍞 トースト' },
+        { id: 'soup',     label: '🥣 汁物付き' },
+        { id: 'bento',    label: '🍱 お弁当OK' },
+        { id: 'custom',   label: '✨ AI作成' }
+      ];
+
+      // 全62品（朝14・昼16・夜16・作り置き8・うどん8）
+      var BASE_RECIPES = [
+        // ==================== 朝ごはん（14品） ====================
+        {
+          id: 1, category: 'morning', title: 'ベーコンチーズトースト（3大味変対応）',
+          time: 5, costNum: 120, cost: '約120円', storage: '',
+          isYakiniku: false, isToast: true, isSoup: false, isBento: false, isCurry: false, ironBadge: false,
+          tags: ['トースト', '軽め', '時短'],
+          foods: [['食パン（6枚切り）', 1, '枚', ''], ['ベーコン', 1, '枚', ''], ['ピザ用チーズ', 25, 'g', '']],
+          seasonings: [['マヨネーズ', 1, '', '小さじ'], ['ケチャップ', 1, '', '小さじ'], ['ニンニクチューブ', 0.5, 'cm', ''], ['黒こしょう', null, '少々', '']],
+          steps: [
+            '食パンにマヨネーズ・ケチャップ・ニンニクを薄く混ぜて塗り、細切りベーコンとピザ用チーズを乗せる。',
+            'フライパンに蓋をして弱火で3〜4分焼く（トースターがあれば3分焼く）。',
+            'チーズがとろけたら黒こしょうを軽く振って完成。'
+          ],
+          tip: '【3大味変アレンジ】\n① ケチャップ＋タバスコのピザ風\n② バター＋醤油＋ニンニクのガリバタ風\n③ カレー粉をひとふりしてスパイシー風'
+        },
+        {
+          id: 2, category: 'morning', title: '軽めキムチーズ＆冷凍ほうれん草トースト',
+          time: 5, costNum: 130, cost: '約130円', storage: '',
+          isYakiniku: false, isToast: true, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['トースト', '鉄分・栄養意識', '時短'],
+          foods: [['食パン（6枚切り）', 1, '枚', ''], ['白菜キムチ（控えめ）', 25, 'g', ''], ['冷凍ほうれん草', 30, 'g', ''], ['ピザ用チーズ', 25, 'g', '']],
+          seasonings: [['マヨネーズ', 1, '', '小さじ'], ['ごま油', 0.3, '', '小さじ']],
+          steps: [
+            '冷凍ほうれん草を600Wのレンジで40秒加熱し、水気を軽く絞る。',
+            '食パンにマヨネーズを薄く塗り、ほうれん草・キムチ・チーズを乗せる。',
+            'フライパンに蓋をして弱火で3〜4分（トースターなら3分）焼き、仕上げにごま油を2〜3滴垂らす。'
+          ],
+          tip: 'キムチを控えめにしてチーズでまろやかに。100%オレンジジュースを添えると鉄分吸収もサポートできます！'
+        },
+        {
+          id: 3, category: 'morning', title: '白だしふわふわ卵焼き＆ご飯',
+          time: 5, costNum: 100, cost: '約100円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['和風', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['卵', 2, '個', ''], ['温かいご飯', 180, 'g', '']],
+          seasonings: [['白だし', 2, '', '小さじ'], ['水', 2, '', '大さじ'], ['砂糖', 0.5, '', '小さじ'], ['サラダ油', 1, '', '小さじ']],
+          steps: [
+            'ボウルに卵・白だし・水・砂糖を入れてよく溶き混ぜる。',
+            'フライパンに油を中火で熱し、卵液を2回に分けて流し込み、巻いて形を整える。',
+            '食べやすく切って、温かいご飯と一緒にいただく。'
+          ],
+          tip: '白だしと水を入れるだけでお店のだし巻き風に。多めに焼いてお弁当のおかずにも！'
+        },
+        {
+          id: 4, category: 'morning', title: '豚こま＆冷凍小松菜のさっぱりポン酢炒め',
+          time: 6, costNum: 165, cost: '約165円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['和風', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['豚こま切れ肉', 70, 'g', ''], ['冷凍小松菜', 50, 'g', ''], ['温かいご飯', 180, 'g', '']],
+          seasonings: [['ポン酢', 1.5, '', '大さじ'], ['生姜チューブ', 1, 'cm', ''], ['味の素', 2, 'ふり', ''], ['サラダ油', 0.5, '', '小さじ']],
+          steps: [
+            'フライパンに油を中火で熱し、豚こま肉と生姜を色が変わるまで2分炒める。',
+            '凍ったままの冷凍小松菜と味の素を加えて水気を飛ばしながら2分炒め、火を止めてポン酢を絡める。',
+            '皿に盛り、温かいご飯と一緒に食べる。'
+          ],
+          tip: 'ポン酢と生姜でさっぱり！朝から重くならず豚肉と小松菜の栄養をしっかり摂れます。'
+        },
+        {
+          id: 5, category: 'morning', title: 'ふわとろトマ玉＆ご飯',
+          time: 6, costNum: 135, cost: '約135円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['中華', '時短', '鉄分・栄養意識'],
+          foods: [['卵', 2, '個', ''], ['カットトマト缶', 80, 'g', ''], ['温かいご飯', 180, 'g', '']],
+          seasonings: [['鶏ガラスープの素', 0.5, '', '小さじ'], ['砂糖', 0.5, '', '小さじ'], ['塩', null, '少々', ''], ['ごま油', 1, '', '小さじ']],
+          steps: [
+            '卵に塩少々を加えて溶き、ごま油の半量で半熟に炒めて一度皿に取り出す。',
+            '残りのごま油でトマト缶・鶏ガラスープの素・砂糖を1分半炒め、卵を戻し入れて大きくひと混ぜする。',
+            '皿に盛り、温かいご飯と一緒にいただく。'
+          ],
+          tip: 'トマトのビタミンCと卵の鉄分の黄金コンビ！爽やかな酸味で寝起きでもペロッと食べられます。'
+        },
+        {
+          id: 6, category: 'morning', title: 'ベーコンとブロッコリーのコンソメスープ別盛りセット',
+          time: 6, costNum: 135, cost: '約135円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: true, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['汁物付き', '洋風', '時短'],
+          foods: [['ベーコン', 2, '枚', ''], ['冷凍ブロッコリー', 50, 'g', ''], ['温かいご飯（別盛り）', 160, 'g', '']],
+          seasonings: [['水', 250, 'ml', ''], ['コンソメ（または鶏ガラスープの素）', 1.5, '', '小さじ'], ['黒こしょう', null, '少々', '']],
+          steps: [
+            '小鍋に水・コンソメ・細切りベーコン・凍ったままの冷凍ブロッコリーを入れて中火にかける。',
+            '沸騰したら弱火で2分煮て、黒こしょうを振る。',
+            'スープ椀に注ぎ、別盛りのご飯と一緒にいただく。'
+          ],
+          tip: '油を使わずさらっと飲める洋風スープ。ブロッコリーのビタミンCもスープごと無駄なく摂れます。'
+        },
+        {
+          id: 7, category: 'morning', title: '鶏ガラ生姜スープ＆温玉ご飯（別盛り）',
+          time: 5, costNum: 120, cost: '約120円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: true, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['汁物付き', '中華', '鉄分・栄養意識'],
+          foods: [['絹ごし豆腐', 100, 'g', ''], ['冷凍小松菜', 40, 'g', ''], ['卵', 1, '個', ''], ['温かいご飯（別盛り）', 160, 'g', '']],
+          seasonings: [['水', 220, 'ml', ''], ['鶏ガラスープの素', 1.5, '', '小さじ'], ['生姜チューブ', 1.5, 'cm', ''], ['醤油（温玉用）', 0.5, '', '小さじ']],
+          steps: [
+            '小鍋に水・鶏ガラスープの素・生姜・冷凍小松菜・食べやすく切った豆腐を入れて中火で2分煮る。',
+            'マグカップに卵と卵が浸かる水を入れ、黄身に1ヶ所穴を開けて600Wで45秒加熱して簡易温玉を作る。',
+            'ご飯に温玉と醤油を乗せ、別盛りのスープと一緒にいただく。'
+          ],
+          tip: 'ご飯を浸さない別盛りスタイル。生姜で体がポカポカになり、豆腐・小松菜・卵で朝から栄養も◎。'
+        },
+        {
+          id: 8, category: 'morning', title: 'レンジ温やっこ＆作り置き味玉定食',
+          time: 3, costNum: 115, cost: '約115円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['和風', '時短', '鉄分・栄養意識'],
+          foods: [['絹ごし豆腐', 150, 'g', ''], ['作り置きめんつゆ味玉（ID51）', 1, '個', ''], ['温かいご飯', 180, 'g', '']],
+          seasonings: [['めんつゆ（3倍濃縮）', 1, '', '大さじ'], ['生姜チューブ', 1, 'cm', ''], ['ごま油', 0.5, '', '小さじ']],
+          steps: [
+            '耐熱容器に豆腐を入れ、ふんわりラップをして600Wのレンジで1分半温めて水気を切る。',
+            '豆腐にめんつゆ・生姜・ごま油をかけ、作り置き味玉と温かいご飯を添えて完成。'
+          ],
+          tip: '3分で完成する胃に優しい和定食！豆腐と卵で朝からたんぱく質と鉄分を手軽に補給できます。'
+        },
+        {
+          id: 9, category: 'morning', title: '納豆温玉ポン酢ご飯',
+          time: 3, costNum: 105, cost: '約105円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['和風', '時短', '鉄分・栄養意識'],
+          foods: [['温かいご飯', 180, 'g', ''], ['納豆', 1, 'パック', ''], ['卵', 1, '個', '']],
+          seasonings: [['ポン酢', 2, '', '小さじ'], ['味の素', 2, 'ふり', '']],
+          steps: [
+            'マグカップに卵を割り入れ、卵が浸かる水を注ぎ黄身に1ヶ所穴を開けて600Wで45秒加熱し水気を切る。',
+            '納豆はポン酢と味の素でよく混ぜ、ご飯に納豆と温玉を乗せて完成。'
+          ],
+          tip: 'ポン酢の酸味で納豆がさっぱり食べやすく、3分で鉄分とたんぱく質をしっかりチャージできます！'
+        },
+        {
+          id: 10, category: 'morning', title: '白だし香る軽めTKG',
+          time: 2, costNum: 85, cost: '約85円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['和風', '時短', '節約'],
+          foods: [['温かいご飯', 180, 'g', ''], ['卵', 1, '個', '']],
+          seasonings: [['白だし', 2, '', '小さじ'], ['ごま油', 0.5, '', '小さじ'], ['味の素', 2, 'ふり', '']],
+          steps: [
+            '温かいご飯に白だし・ごま油・味の素を入れて軽く混ぜる。',
+            '真ん中に卵を落とし、全体をふんわり混ぜていただく。'
+          ],
+          tip: '白だしの優しい旨味で寝起きでもスッと入る85円の節約朝ごはん！'
+        },
+        {
+          id: 11, category: 'morning', title: 'ハムエッグ＆冷凍ほうれん草バター醤油',
+          time: 6, costNum: 145, cost: '約145円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['洋風', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['卵', 1, '個', ''], ['ハム', 2, '枚', ''], ['冷凍ほうれん草', 50, 'g', ''], ['温かいご飯', 180, 'g', '']],
+          seasonings: [['バター', 8, 'g', ''], ['醤油', 1, '', '小さじ'], ['黒こしょう', null, '少々', '']],
+          steps: [
+            'フライパンにバターを中火で溶かし、半分でハムと卵を焼き、もう半分で凍ったままの冷凍ほうれん草を炒める。',
+            'フタをして弱火で2分蒸し焼きにし、ほうれん草と卵に醤油・黒こしょうをかけてご飯と食べる。'
+          ],
+          tip: 'フライパン1つで主菜と副菜が同時完成！卵＋ほうれん草で朝から鉄分補給もバッチリです。'
+        },
+        {
+          id: 12, category: 'morning', title: '厚揚げの生姜ポン酢焼き＆ご飯',
+          time: 6, costNum: 120, cost: '約120円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['和風', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['厚揚げ', 150, 'g', ''], ['温かいご飯', 180, 'g', '']],
+          seasonings: [['ポン酢', 1.5, '', '大さじ'], ['生姜チューブ', 1.5, 'cm', ''], ['サラダ油', 0.5, '', '小さじ']],
+          steps: [
+            '厚揚げを食べやすい大きさに切り、薄く油をひいたフライパンで両面カリッとするまで中火で4分焼く。',
+            '火を止めてポン酢と生姜を絡め、温かいご飯と一緒にいただく。'
+          ],
+          tip: 'お肉より安くて鉄分・たんぱく質が豊富な厚揚げを、生姜ポン酢でさっぱり朝仕様に！'
+        },
+        {
+          id: 13, category: 'morning', title: '豚バラもやしのさっぱり白だし蒸し',
+          time: 6, costNum: 145, cost: '約145円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: false,
+          tags: ['和風', '時短', '節約'],
+          foods: [['豚バラ薄切り肉', 60, 'g', ''], ['もやし', 100, 'g', ''], ['温かいご飯', 180, 'g', '']],
+          seasonings: [['白だし', 1, '', '大さじ'], ['ポン酢', 1, '', '大さじ'], ['黒こしょう', null, '少々', '']],
+          steps: [
+            '耐熱皿にもやしを広げ、上に豚バラ肉を重ならないよう並べて白だしを回しかける。',
+            'ふんわりラップをして600Wのレンジで3分半加熱し、豚肉に火が通ったらポン酢と黒こしょうをかけてご飯と食べる。'
+          ],
+          tip: 'フライパン不要の完全レンチン！蒸すので余分な脂が落ちて朝からさっぱり食べられます。'
+        },
+        {
+          id: 14, category: 'morning', title: 'そぼろ＆小松菜の軽め朝定食',
+          time: 4, costNum: 155, cost: '約155円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['和風', '時短', '鉄分・栄養意識'],
+          foods: [['作り置き万能甘辛そぼろ（ID47）', 60, 'g', ''], ['冷凍小松菜', 50, 'g', ''], ['温かいご飯', 180, 'g', '']],
+          seasonings: [['白だし', 1, '', '小さじ'], ['ごま油', 0.3, '', '小さじ']],
+          steps: [
+            '冷凍小松菜を600Wのレンジで40秒加熱して水気を絞り、白だしとごま油で和える。',
+            '温めた作り置きそぼろと小松菜をご飯に乗せて完成。'
+          ],
+          tip: 'そぼろを少し控えめにして小松菜をたっぷり乗せれば、軽やかなのに栄養満点の朝定食に！'
+        },
+
+        // ==================== 昼ごはん（16品） ====================
+        {
+          id: 15, category: 'lunch', title: '焼肉のたれで一発！豚こま＆もやしスタミナ丼',
+          time: 7, costNum: 185, cost: '約185円', storage: '',
+          isYakiniku: true, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: false,
+          tags: ['焼肉のたれ', '時短', 'お弁当OK'],
+          foods: [['豚こま切れ肉', 130, 'g', ''], ['もやし', 100, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['焼肉のたれ', 2, '', '大さじ'], ['ごま油', 1, '', '小さじ'], ['ニンニクチューブ', 1, 'cm', ''], ['味の素', 2, 'ふり', '']],
+          steps: [
+            'フライパンにごま油とニンニクを中火で熱し、豚こま肉を2分炒める。',
+            'もやしと味の素を加えて強火で1分炒め、焼肉のたれを回し入れてサッと絡め、ご飯に乗せる。'
+          ],
+          tip: '調味料1本で7分完成！冷凍小松菜をひとつかみ一緒に炒めると栄養バランスもバッチリです。'
+        },
+        {
+          id: 16, category: 'lunch', title: '牛豚合いびき＆トマトのチーズドライカレー（カレールー）',
+          time: 12, costNum: 245, cost: '約245円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: true, ironBadge: true,
+          tags: ['カレー', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['牛豚合いびき肉', 130, 'g', ''], ['玉ねぎ', 0.5, '個', ''], ['カットトマト缶', 100, 'g', ''], ['冷凍ほうれん草', 40, 'g', ''], ['ピザ用チーズ', 30, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['カレールー（刻む）', 1.5, 'かけ', ''], ['ケチャップ', 1, '', '大さじ'], ['ナツメグ', 2, 'ふり', ''], ['バター', 10, 'g', '']],
+          steps: [
+            'フライパンにバターを熱し、みじん切り玉ねぎと合いびき肉・ナツメグを中火で4分炒める。',
+            'トマト缶・刻んだカレールー・ケチャップ・冷凍ほうれん草を加え、水分が飛ぶまで4分炒め煮にする。',
+            'ご飯に盛り、ピザ用チーズを散らして完成。'
+          ],
+          tip: '汁気がないので学校のお弁当に最強！牛豚ミンチ＋ほうれん草＋トマトで栄養バランス抜群です。'
+        },
+        {
+          id: 17, category: 'lunch', title: '豚キムチ＆厚揚げの焼肉のたれガッツリ丼',
+          time: 9, costNum: 205, cost: '約205円', storage: '',
+          isYakiniku: true, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['焼肉のたれ', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['豚バラ薄切り肉', 100, 'g', ''], ['厚揚げ', 150, 'g', ''], ['白菜キムチ', 60, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['焼肉のたれ', 1.5, '', '大さじ'], ['ごま油', 1, '', '小さじ'], ['味の素', 2, 'ふり', '']],
+          steps: [
+            'フライパンにごま油を熱し、4cm幅の豚バラ肉と2cm角の厚揚げを中火で3分炒める。',
+            'キムチ・焼肉のたれ・味の素を加えて2分炒め合わせ、ご飯に乗せる。'
+          ],
+          tip: '厚揚げで安くかさ増し＆鉄分・たんぱく質も確保できるコスパ最強のっけ弁です。'
+        },
+        {
+          id: 18, category: 'lunch', title: 'カレー粉香るタンドリーチキン＆ブロッコリー弁当',
+          time: 12, costNum: 230, cost: '約230円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: true, ironBadge: true,
+          tags: ['カレー', 'お弁当OK', 'ガッツリ'],
+          foods: [['鶏もも肉', 180, 'g', ''], ['冷凍ブロッコリー', 50, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['カレー粉', 1.5, '', '小さじ'], ['マヨネーズ', 1.5, '', '大さじ'], ['ケチャップ', 1, '', '大さじ'], ['ニンニクチューブ', 2, 'cm', ''], ['塩', 0.3, '', '小さじ']],
+          steps: [
+            '一口大の鶏もも肉と調味料すべてをポリ袋でよく揉み込む。',
+            'フライパンに油をひかず並べてフタをし、弱めの中火で4分焼く。',
+            '裏返して冷凍ブロッコリーも加え、フタを取って3分焼き、ご飯と一緒に詰める。'
+          ],
+          tip: 'ヨーグルト不使用！マヨネーズのおかげで冷めてもしっとり柔らかくなります。'
+        },
+        {
+          id: 19, category: 'lunch', title: '鶏ひき肉のガパオ風ライス＋目玉焼き',
+          time: 9, costNum: 200, cost: '約200円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['エスニック', '時短', 'お弁当OK'],
+          foods: [['鶏ひき肉', 120, 'g', ''], ['冷凍小松菜（またはピーマン）', 50, 'g', ''], ['卵', 1, '個', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['オイスターソース', 1, '', '大さじ'], ['醤油', 1, '', '小さじ'], ['砂糖', 1, '', '小さじ'], ['豆板醤', 0.5, '', '小さじ'], ['ニンニクチューブ', 2, 'cm', ''], ['ごま油', 1, '', '小さじ']],
+          steps: [
+            'フライパンにごま油・ニンニク・豆板醤を熱し、鶏ひき肉を中火で2〜3分炒める。',
+            '冷凍小松菜・オイスターソース・醤油・砂糖を加えて水気を飛ばしながら2分炒めてご飯に盛る。',
+            '同じフライパンで目玉焼きを焼いて乗せる。'
+          ],
+          tip: 'オイスターソースと豆板醤で本格的な外食風ガパオに！'
+        },
+        {
+          id: 20, category: 'lunch', title: '業務スーパー冷凍唐揚げ＆ブロッコリーの甘酢マヨ丼',
+          time: 6, costNum: 195, cost: '約195円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['和風', '時短', 'お弁当OK'],
+          foods: [['業務スーパー冷凍唐揚げ', 5, '個', ''], ['冷凍ブロッコリー', 50, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['酢', 1, '', '大さじ'], ['砂糖', 1, '', '大さじ'], ['醤油', 1, '', '大さじ'], ['マヨネーズ', 1.5, '', '大さじ']],
+          steps: [
+            '冷凍唐揚げと冷凍ブロッコリーを袋の表示通りにレンジで加熱する。',
+            '小さい耐熱容器に酢・砂糖・醤油を入れて600Wで30秒チンし、甘酢ダレを作る。',
+            'ご飯に唐揚げとブロッコリーを盛り、甘酢ダレとマヨネーズをたっぷりかける。'
+          ],
+          tip: '一番好きな唐揚げを6分で定食級に！ブロッコリーのビタミンCも一緒に摂れます。'
+        },
+        {
+          id: 21, category: 'lunch', title: 'ナツメグ香る合いびき肉の濃厚ミートソースパスタ',
+          time: 12, costNum: 205, cost: '約205円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['洋風', '鉄分・栄養意識'],
+          foods: [['乾燥パスタ', 100, 'g', ''], ['牛豚合いびき肉', 100, 'g', ''], ['カットトマト缶', 120, 'g', ''], ['冷凍ほうれん草', 40, 'g', '']],
+          seasonings: [['ケチャップ', 1.5, '', '大さじ'], ['醤油', 1, '', '小さじ'], ['砂糖', 0.5, '', '小さじ'], ['バター', 10, 'g', ''], ['ナツメグ', 2, 'ふり', ''], ['タバスコ', null, 'お好みで', '']],
+          steps: [
+            'パスタを袋の表示通りに茹でる。',
+            'フライパンにバターを熱し、合いびき肉とナツメグを3分炒め、トマト缶・冷凍ほうれん草・ケチャップ・醤油・砂糖を加えて3分煮詰める。',
+            '茹でたパスタを絡めて器に盛り、お好みでタバスコやチーズを振る。'
+          ],
+          tip: '作り置きミートソース（ID50）を使えばパスタを茹でて絡めるだけで完成！'
+        },
+        {
+          id: 22, category: 'lunch', title: 'ベーコン＆ブロッコリーの濃厚チーズクリームパスタ',
+          time: 12, costNum: 195, cost: '約195円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['洋風', 'チーズ'],
+          foods: [['乾燥パスタ', 100, 'g', ''], ['ベーコン', 40, 'g', ''], ['冷凍ブロッコリー', 50, 'g', ''], ['ピザ用チーズ', 30, 'g', '']],
+          seasonings: [['調整豆乳（または牛乳）', 100, 'ml', ''], ['コンソメ', 1, '', '小さじ'], ['バター', 10, 'g', ''], ['黒こしょう', null, 'たっぷり', '']],
+          steps: [
+            'パスタを茹で、残り1分で凍ったままの冷凍ブロッコリーも一緒に茹でて湯を切る。',
+            'フライパンにバターを溶かして細切りベーコンを炒め、豆乳・コンソメ・ピザ用チーズを入れて弱火で溶かす。',
+            'パスタとブロッコリーを絡め、黒こしょうをたっぷり振る。'
+          ],
+          tip: '生クリーム不要！ペペロンチーノ以外の洋風パスタとして休日ランチに最高です。'
+        },
+        {
+          id: 23, category: 'lunch', title: '豚こま＆もやしのポン酢バター炒め弁当',
+          time: 8, costNum: 175, cost: '約175円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: false,
+          tags: ['和風', '時短', 'お弁当OK'],
+          foods: [['豚こま切れ肉', 130, 'g', ''], ['もやし', 120, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['ポン酢', 2, '', '大さじ'], ['バター', 12, 'g', ''], ['ニンニクチューブ', 1.5, 'cm', ''], ['味の素', 2, 'ふり', ''], ['黒こしょう', null, '少々', '']],
+          steps: [
+            'フライパンにバター半量とニンニクを中火で熱し、豚こま肉を2分炒める。',
+            'もやしと味の素を加えて強火で1分炒め、ポン酢と残りのバターを絡めてご飯に乗せ、黒こしょうを振る。'
+          ],
+          tip: '175円＆8分で完成！ポン酢の酸味とバターのコクで冷めても美味しいです。'
+        },
+        {
+          id: 24, category: 'lunch', title: 'レンチン親子丼（めんつゆ＆白だしベース）',
+          time: 6, costNum: 185, cost: '約185円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['和風', '時短', '鉄分・栄養意識'],
+          foods: [['鶏もも肉（または鶏ひき肉）', 100, 'g', ''], ['玉ねぎ', 0.25, '個', ''], ['卵', 2, '個', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['めんつゆ（3倍濃縮）', 1.5, '', '大さじ'], ['白だし', 1, '', '小さじ'], ['水', 4, '', '大さじ'], ['砂糖', 1, '', '小さじ']],
+          steps: [
+            '耐熱ボウルに小さく切った鶏肉・薄切り玉ねぎ・めんつゆ・白だし・水・砂糖を入れてふんわりラップをし、600Wで3分加熱する。',
+            '溶き卵を回し入れて再びラップをし、600Wで1分〜1分半加熱してご飯に乗せる。'
+          ],
+          tip: 'フライパン不要の完全レンチン親子丼！冷凍小松菜を少し混ぜても合います。'
+        },
+        {
+          id: 25, category: 'lunch', title: 'もやしかさ増し鶏ガラ塩焼きそば',
+          time: 8, costNum: 150, cost: '約150円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: false,
+          tags: ['中華', '時短', '節約'],
+          foods: [['焼きそば麺', 1, '玉', ''], ['豚こま切れ肉', 80, 'g', ''], ['もやし', 120, 'g', ''], ['キャベツ', 60, 'g', '']],
+          seasonings: [['鶏ガラスープの素', 1.5, '', '小さじ'], ['ごま油', 1, '', '大さじ'], ['塩', 0.2, '', '小さじ'], ['ニンニクチューブ', 1.5, 'cm', ''], ['黒こしょう', null, 'たっぷり', '']],
+          steps: [
+            '焼きそば麺は袋に少し穴を開け600Wで1分チンしてほぐれやすくする。',
+            'フライパンにごま油とニンニクを熱し、豚こま肉を2分、キャベツともやしを加えて1分炒める。',
+            '麺・鶏ガラスープの素・塩・黒こしょうを加えて強火で1分半炒め合わせる。'
+          ],
+          tip: '1食150円で満腹！仕上げにポン酢を少し垂らすとさっぱり味変できます。'
+        },
+        {
+          id: 26, category: 'lunch', title: '豚バラ＆キャベツのオイスターソース焼きそば',
+          time: 8, costNum: 165, cost: '約165円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: false,
+          tags: ['中華', '時短', 'お弁当OK'],
+          foods: [['焼きそば麺', 1, '玉', ''], ['豚バラ薄切り肉', 80, 'g', ''], ['キャベツ', 80, 'g', ''], ['もやし', 80, 'g', '']],
+          seasonings: [['オイスターソース', 1.5, '', '大さじ'], ['醤油', 1, '', '小さじ'], ['ごま油', 1, '', '小さじ'], ['黒こしょう', null, '少々', '']],
+          steps: [
+            '焼きそば麺は600Wで1分チンしておく。',
+            'フライパンにごま油を熱して豚バラ肉を2分、キャベツともやしを1分炒める。',
+            '麺・オイスターソース・醤油・黒こしょうを加えて強火で1分半香ばしく炒める。'
+          ],
+          tip: 'ソース味に飽きたらこれ！中華屋さんの上海焼きそば風になります。'
+        },
+        {
+          id: 27, category: 'lunch', title: '豚こま＆冷凍小松菜のビビンバ風のっけ弁',
+          time: 8, costNum: 195, cost: '約195円', storage: '',
+          isYakiniku: true, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['焼肉のたれ', '韓国', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['豚こま切れ肉', 100, 'g', ''], ['冷凍小松菜', 50, 'g', ''], ['白菜キムチ', 40, 'g', ''], ['ゆで卵（または温玉）', 1, '個', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['焼肉のたれ', 1.5, '', '大さじ'], ['コチュジャン', 1, '', '小さじ'], ['ごま油', 1, '', '小さじ']],
+          steps: [
+            'フライパンにごま油を熱し、豚こま肉と凍ったままの冷凍小松菜を3分炒め、焼肉のたれを絡める。',
+            '弁当箱のご飯に乗せ、キムチ・ゆで卵・コチュジャンを添えて完成。'
+          ],
+          tip: '彩りも栄養バランスも完璧な学校用ビビンバ弁当！'
+        },
+        {
+          id: 28, category: 'lunch', title: 'カレー粉＆マヨの豚こまスパイシーチャーハン',
+          time: 8, costNum: 185, cost: '約185円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: true, ironBadge: true,
+          tags: ['カレー', '時短', 'お弁当OK'],
+          foods: [['温かいご飯', 220, 'g', ''], ['豚こま切れ肉', 80, 'g', ''], ['卵', 2, '個', '']],
+          seasonings: [['マヨネーズ', 1, '', '大さじ'], ['カレー粉', 1, '', '小さじ'], ['醤油', 1.5, '', '小さじ'], ['鶏ガラスープの素', 1, '', '小さじ'], ['黒こしょう', null, '少々', '']],
+          steps: [
+            'フライパンにマヨネーズを熱して細切れ豚こま肉を2分炒める。',
+            '溶き卵を流し入れてすぐにご飯を乗せ、ほぐしながら2分炒める。',
+            'カレー粉・鶏ガラスープの素・醤油・黒こしょうを加えて強火で30秒炒める。'
+          ],
+          tip: 'マヨネーズで炒めるだけでご飯がパラパラ＆コク旨になります！'
+        },
+        {
+          id: 29, category: 'lunch', title: '酸辣湯風たまごスープ＆ご飯（別盛り）',
+          time: 8, costNum: 180, cost: '約180円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: true, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['汁物付き', '中華', '鉄分・栄養意識'],
+          foods: [['豚バラ薄切り肉', 80, 'g', ''], ['カットトマト缶', 80, 'g', ''], ['卵', 1, '個', ''], ['温かいご飯（別盛り）', 180, 'g', '']],
+          seasonings: [['水', 250, 'ml', ''], ['鶏ガラスープの素', 1.5, '', '小さじ'], ['醤油', 1, '', '大さじ'], ['酢', 1.5, '', '大さじ'], ['ラー油（または豆板醤）', 0.5, '', '小さじ'], ['片栗粉（同量の水で溶く）', 1.5, '', '小さじ']],
+          steps: [
+            '小鍋に水・鶏ガラスープの素・醤油・トマト缶・3cm幅の豚バラ肉を入れて3分煮る。',
+            '水溶き片栗粉でとろみをつけ、溶き卵を回し入れて火を止める。',
+            '酢とラー油を加えて混ぜ、別盛りの温かいご飯と一緒にいただく。'
+          ],
+          tip: '酢の酸味とトマトのビタミンCが爽やか！ご飯と別々に食べるので最後まで美味しいです。'
+        },
+        {
+          id: 30, category: 'lunch', title: '惣菜レバー（レバニラor焼き鳥）＆ブロッコリー弁当',
+          time: 4, costNum: 230, cost: '約230円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['時短', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['スーパー惣菜のレバニラ（または焼き鳥レバー）', 1, 'パック', ''], ['冷凍ブロッコリー', 60, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['ごま油', 0.5, '', '小さじ'], ['マヨネーズ（ブロッコリー用）', 1, '', '大さじ'], ['黒こしょう', null, '少々', '']],
+          steps: [
+            '耐熱皿に惣菜レバーと凍ったままの冷凍ブロッコリーを並べ、ふんわりラップをして600Wで2分半加熱する。',
+            'レバーにごま油と黒こしょう、ブロッコリーにマヨネーズをかけてご飯と一緒に食べる（または弁当に詰める）。'
+          ],
+          tip: '料理したくない日の最強お助けセット！夕方の割引惣菜を狙うとさらに節約できます。'
+        },
+
+        // ==================== 夜ごはん（16品） ====================
+        {
+          id: 31, category: 'dinner', title: '揚げない旨塩にんにく唐揚げ',
+          time: 16, costNum: 250, cost: '約250円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: false,
+          tags: ['和風', 'お弁当OK', 'ガッツリ'],
+          foods: [['鶏もも肉', 240, 'g', '']],
+          seasonings: [['塩', 0.5, '', '小さじ'], ['味の素', 5, 'ふり', ''], ['ニンニクチューブ', 3, 'cm', ''], ['生姜チューブ', 2, 'cm', ''], ['黒こしょう', null, '少々', ''], ['片栗粉', 3, '', '大さじ'], ['サラダ油', 3, '', '大さじ']],
+          steps: [
+            '大きめ一口大の鶏もも肉をポリ袋に入れ、片栗粉と油以外の調味料をよく揉み込んで10分置く。',
+            '片栗粉を加えて全体にしっかりまぶす。',
+            'フライパンに油を中火で熱し、皮目から3〜4分、裏返して3〜4分カリッと揚げ焼きにする。'
+          ],
+          tip: '一番好きな唐揚げを少ない油で！レモン果汁をかけるとさっぱり＆ビタミンCもプラスできます。'
+        },
+        {
+          id: 32, category: 'dinner', title: '豚こま＆キャベツのチーズタッカルビ風（焼肉のたれ活用）',
+          time: 10, costNum: 235, cost: '約235円', storage: '',
+          isYakiniku: true, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['焼肉のたれ', '韓国', 'ガッツリ'],
+          foods: [['豚こま切れ肉', 150, 'g', ''], ['キャベツ', 150, 'g', ''], ['白菜キムチ', 50, 'g', ''], ['ピザ用チーズ', 45, 'g', '']],
+          seasonings: [['焼肉のたれ', 2, '', '大さじ'], ['コチュジャン', 1, '', '小さじ'], ['ごま油', 1, '', '小さじ'], ['味の素', 3, 'ふり', '']],
+          steps: [
+            'フライパンにごま油を熱し、豚こま肉を中火で2分炒める。',
+            'ざく切りキャベツ・キムチ・焼肉のたれ・コチュジャン・味の素を加えて混ぜ、フタをして弱めの中火で3〜4分蒸し焼きにする。',
+            '真ん中にチーズを入れて再びフタをし、弱火で1〜2分溶かして完成。'
+          ],
+          tip: '焼肉のたれ＋キムチで超簡単！冷凍ほうれん草を足すとさらに栄養価が上がります。'
+        },
+        {
+          id: 33, category: 'dinner', title: '牛こま＆冷凍ほうれん草の欧風カレー（カレールー）',
+          time: 18, costNum: 280, cost: '約280円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: true, ironBadge: true,
+          tags: ['カレー', '鉄分・栄養意識', 'ガッツリ'],
+          foods: [['牛こま切れ肉', 150, 'g', ''], ['玉ねぎ', 0.5, '個', ''], ['冷凍ほうれん草', 60, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['水', 250, 'ml', ''], ['カレールー', 2, 'かけ', ''], ['バター', 10, 'g', ''], ['ケチャップ', 1, '', '大さじ'], ['醤油', 0.5, '', '小さじ'], ['ニンニクチューブ', 2, 'cm', '']],
+          steps: [
+            'フライパンにバターとニンニクを熱し、薄切り玉ねぎを3〜4分、牛こま肉を加えて色が変わるまで炒める。',
+            '水とケチャップを加えて沸騰後5分煮る。',
+            '火を止めてカレールーを溶かし、凍ったままの冷凍ほうれん草と醤油を加えて弱火で3分煮込む。'
+          ],
+          tip: 'バター・ケチャップ・醤油の隠し味で、短時間でも一晩寝かせたような深いコクが出ます！'
+        },
+        {
+          id: 34, category: 'dinner', title: '濃厚チーズ焼きカレー（カレールー＋卵）',
+          time: 12, costNum: 235, cost: '約235円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: true, ironBadge: true,
+          tags: ['カレー', 'チーズ', '鉄分・栄養意識'],
+          foods: [['牛豚合いびき肉', 100, 'g', ''], ['玉ねぎ', 0.25, '個', ''], ['冷凍ほうれん草', 40, 'g', ''], ['卵', 1, '個', ''], ['ピザ用チーズ', 40, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['水', 150, 'ml', ''], ['カレールー', 1.5, 'かけ', ''], ['ケチャップ', 1, '', '大さじ'], ['バター', 8, 'g', '']],
+          steps: [
+            'フライパンにバターを熱し、薄切り玉ねぎと合いびき肉を3分炒め、水・冷凍ほうれん草・ケチャップを加えて沸騰させる。',
+            '火を止めてカレールーを溶かし、弱火で2分煮て耐熱皿のご飯にかける。',
+            '真ん中に卵を落として黄身に穴を開け、ピザ用チーズを乗せて600Wのレンジで2分加熱する。'
+          ],
+          tip: 'スプーンを入れると黄身とチーズがとろけ出す最強のごちそうカレーです！'
+        },
+        {
+          id: 35, category: 'dinner', title: '牛こまガリバタステーキ丼',
+          time: 10, costNum: 280, cost: '約280円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['洋風', '時短', '鉄分・栄養意識'],
+          foods: [['牛こま切れ肉', 140, 'g', ''], ['玉ねぎ', 0.5, '個', ''], ['冷凍ブロッコリー', 60, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['バター', 15, 'g', ''], ['醤油', 1.5, '', '大さじ'], ['砂糖', 1, '', '小さじ'], ['ニンニクチューブ', 3, 'cm', ''], ['味の素', 3, 'ふり', ''], ['黒こしょう', null, 'たっぷり', '']],
+          steps: [
+            'フライパンにバター半量とニンニクを熱し、薄切り玉ねぎを2分炒める。',
+            '牛こま肉と味の素を加えて炒め、醤油・砂糖・残りのバターを絡めてご飯に盛り、レンチンした冷凍ブロッコリーを添えて黒こしょうを振る。'
+          ],
+          tip: '牛肉（鉄分）×ブロッコリー（ビタミンC）の最強タッグ！'
+        },
+        {
+          id: 36, category: 'dinner', title: '麻婆厚揚げ＆冷凍小松菜（豆板醤＋味噌）',
+          time: 10, costNum: 205, cost: '約205円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['中華', '時短', '鉄分・栄養意識'],
+          foods: [['豚ひき肉', 90, 'g', ''], ['厚揚げ', 150, 'g', ''], ['冷凍小松菜', 60, 'g', '']],
+          seasonings: [['水', 120, 'ml', ''], ['豆板醤', 1, '', '小さじ'], ['味噌', 1, '', '大さじ'], ['醤油', 2, '', '小さじ'], ['鶏ガラスープの素', 1, '', '小さじ'], ['ごま油', 1, '', '小さじ'], ['片栗粉（同量の水で溶く）', 1.5, '', '小さじ']],
+          steps: [
+            'フライパンにごま油と豆板醤を熱し、豚ひき肉を中火で2分炒める。',
+            '一口大の厚揚げ・冷凍小松菜・水・味噌・醤油・鶏ガラスープの素を加えて3分煮る。',
+            '水溶き片栗粉でとろみをつけて完成。'
+          ],
+          tip: '豆腐より崩れにくくボリューム満点！鉄分豊富な食材が3つも入った優秀おかずです。'
+        },
+        {
+          id: 37, category: 'dinner', title: '焼肉のたれで簡単！スタミナレバニラ炒め',
+          time: 12, costNum: 205, cost: '約205円', storage: '',
+          isYakiniku: true, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['焼肉のたれ', '中華', '鉄分・栄養意識'],
+          foods: [['鶏レバー（または豚レバー）', 150, 'g', ''], ['もやし', 100, 'g', ''], ['ニラ', 0.5, '束', '']],
+          seasonings: [['焼肉のたれ', 2, '', '大さじ'], ['生姜チューブ', 2, 'cm', ''], ['豆板醤', 0.5, '', '小さじ'], ['片栗粉', 1, '', '大さじ'], ['ごま油', 1, '', '大さじ']],
+          steps: [
+            'レバーは食べやすく切って血の塊を取り、水でサッと洗ってキッチンペーパーで水気を拭き、片栗粉をまぶす。',
+            'フライパンにごま油を中火で熱し、レバーにしっかり火が通るまで3〜4分焼く。',
+            'もやし・4cm幅のニラ・焼肉のたれ・生姜・豆板醤を加えて強火で1分半一気に炒め合わせる。'
+          ],
+          tip: '焼肉のたれ×生姜×豆板醤で臭みゼロ！安くて鉄分たっぷりのスタミナ夜ごはん。'
+        },
+        {
+          id: 38, category: 'dinner', title: 'カレー粉で作るタンドリーチキン風（ヨーグルト不使用）',
+          time: 14, costNum: 250, cost: '約250円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: true, ironBadge: false,
+          tags: ['カレー', 'お弁当OK', 'ガッツリ'],
+          foods: [['鶏もも肉', 220, 'g', '']],
+          seasonings: [['カレー粉', 1.5, '', '小さじ'], ['マヨネーズ', 1.5, '', '大さじ'], ['ケチャップ', 1, '', '大さじ'], ['ニンニクチューブ', 2, 'cm', ''], ['塩', 0.3, '', '小さじ']],
+          steps: [
+            '一口大の鶏もも肉とすべての調味料をポリ袋でよく揉み込む（10分置くとさらに旨い）。',
+            'フライパンに油をひかず並べ、フタをして弱めの中火で4分焼く。',
+            '裏返してフタを取り、こんがり焼き色がつくまで3〜4分焼いて完成。'
+          ],
+          tip: 'マヨネーズのおかげでヨーグルトなしでもお肉がしっとり柔らか！'
+        },
+        {
+          id: 39, category: 'dinner', title: 'ナツメグ香るチーズインハンバーグ',
+          time: 20, costNum: 290, cost: '約290円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['洋風', '鉄分・栄養意識', 'ガッツリ'],
+          foods: [['牛豚合いびき肉', 180, 'g', ''], ['玉ねぎ', 0.25, '個', ''], ['ピザ用チーズ', 30, 'g', ''], ['卵', 0.5, '個', '']],
+          seasonings: [['塩', 0.3, '', '小さじ'], ['ナツメグ', 4, 'ふり', ''], ['黒こしょう', null, '少々', ''], ['ケチャップ', 2, '', '大さじ'], ['醤油', 1, '', '小さじ'], ['バター', 10, 'g', ''], ['サラダ油', 1, '', '小さじ']],
+          steps: [
+            'みじん切り玉ねぎを600Wのレンジで1分半加熱して冷まし、合いびき肉・卵・塩・ナツメグ・黒こしょうと粘りが出るまで練る。',
+            '真ん中にチーズを包んで小判型にし、油を熱したフライパンで片面2分半焼き、裏返して水大さじ2を入れフタをして弱火で5分蒸し焼きにする。',
+            '取り出したフライパンでケチャップ・醤油・バターをひと煮立ちさせてかける。'
+          ],
+          tip: 'パン粉なしでも卵としっかり練れば肉汁ジュワッとまとまります！'
+        },
+        {
+          id: 40, category: 'dinner', title: '豚バラ白菜の旨辛豆板醤炒め',
+          time: 10, costNum: 215, cost: '約215円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: false,
+          tags: ['中華', '時短', 'ガッツリ'],
+          foods: [['豚バラ薄切り肉', 150, 'g', ''], ['白菜', 180, 'g', '']],
+          seasonings: [['豆板醤', 1, '', '小さじ'], ['オイスターソース', 1, '', '大さじ'], ['醤油', 1, '', '小さじ'], ['鶏ガラスープの素', 0.5, '', '小さじ'], ['ごま油', 1, '', '小さじ'], ['ニンニクチューブ', 1.5, 'cm', '']],
+          steps: [
+            'フライパンにごま油・豆板醤・ニンニクを熱し、4cm幅の豚バラ肉を中火で2分炒める。',
+            'ざく切りにした白菜を加えて3分炒め、オイスターソース・醤油・鶏ガラスープの素を絡めて完成。'
+          ],
+          tip: '白菜の甘みとピリ辛豆板醤で白ご飯が止まらない冬の定番おかず！'
+        },
+        {
+          id: 41, category: 'dinner', title: '鶏もも照りマヨ丼',
+          time: 12, costNum: 245, cost: '約245円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: false,
+          tags: ['和風', 'お弁当OK', 'ガッツリ'],
+          foods: [['鶏もも肉', 200, 'g', ''], ['温かいご飯', 220, 'g', '']],
+          seasonings: [['醤油', 1.5, '', '大さじ'], ['砂糖', 1.5, '', '大さじ'], ['水', 1, '', '大さじ'], ['マヨネーズ', 1.5, '', '大さじ'], ['サラダ油', 1, '', '小さじ']],
+          steps: [
+            '一口大に切った鶏もも肉を油を熱したフライパンで皮目から4分、裏返して3分こんがり焼く。',
+            '余分な脂を拭き取り、醤油・砂糖・水を加えて照りが出るまで1分絡める。',
+            'ご飯に乗せてマヨネーズをたっぷりかける。'
+          ],
+          tip: '千切りキャベツを下に敷いて、お好みで七味や黒こしょうを振ると最高です！'
+        },
+        {
+          id: 42, category: 'dinner', title: '豚こまの王道生姜焼き（さしすせそ黄金比）',
+          time: 10, costNum: 210, cost: '約210円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: false,
+          tags: ['和風', '時短', 'お弁当OK'],
+          foods: [['豚こま切れ肉', 160, 'g', ''], ['玉ねぎ', 0.5, '個', ''], ['キャベツ（千切り）', 80, 'g', '']],
+          seasonings: [['醤油', 2, '', '大さじ'], ['砂糖', 1, '', '大さじ'], ['水', 1, '', '大さじ'], ['生姜チューブ', 4, 'cm', ''], ['片栗粉', 1, '', '小さじ'], ['サラダ油', 1, '', '小さじ']],
+          steps: [
+            '醤油・砂糖・水・生姜チューブを混ぜてタレを作る。豚こま肉に片栗粉を薄くまぶす。',
+            'フライパンに油を中火で熱し、豚こま肉と薄切り玉ねぎを3〜4分炒める。',
+            'タレを回し入れて照りが出るまで1分絡め、千切りキャベツと一緒に盛る。'
+          ],
+          tip: '片栗粉を少しだけまぶすと、安い豚こま肉が驚くほど柔らかくタレが絡みます！'
+        },
+        {
+          id: 43, category: 'dinner', title: '鶏むね肉のマヨポン・やわらかチキン南蛮風',
+          time: 14, costNum: 210, cost: '約210円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['和風', 'お弁当OK', '節約'],
+          foods: [['鶏むね肉', 200, 'g', ''], ['卵', 1, '個', '']],
+          seasonings: [['片栗粉', 2, '', '大さじ'], ['サラダ油', 2, '', '大さじ'], ['ポン酢', 2, '', '大さじ'], ['砂糖', 1, '', '大さじ'], ['マヨネーズ', 2, '', '大さじ'], ['塩', null, '少々', ''], ['黒こしょう', null, '少々', '']],
+          steps: [
+            '耐熱ボウルに卵を溶いて600Wで50秒チンして潰し、マヨネーズと塩こしょうを混ぜて簡易タルタルを作る。',
+            'そぎ切りにした鶏むね肉に片栗粉をまぶし、フライパンに油を熱して中火で両面3分ずつ焼く。',
+            'ポン酢と砂糖を加えてサッと絡め、皿に盛ってタルタルをたっぷりかける。'
+          ],
+          tip: '安い鶏むね肉が片栗粉＆ポン酢ダレでしっとり柔らか！節約の強い味方です。'
+        },
+        {
+          id: 44, category: 'dinner', title: '豚こまのサクッと酢豚風（ケチャップ＋酢）',
+          time: 12, costNum: 220, cost: '約220円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['中華', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['豚こま切れ肉', 150, 'g', ''], ['玉ねぎ', 0.5, '個', ''], ['冷凍ブロッコリー', 60, 'g', '']],
+          seasonings: [['片栗粉', 1.5, '', '大さじ'], ['サラダ油', 1.5, '', '大さじ'], ['酢', 1.5, '', '大さじ'], ['砂糖', 1.5, '', '大さじ'], ['醤油', 1, '', '大さじ'], ['ケチャップ', 1.5, '', '大さじ'], ['水', 2, '', '大さじ']],
+          steps: [
+            '酢・砂糖・醤油・ケチャップ・水を混ぜて甘酢ダレを作る。豚こま肉を一口大に丸めて片栗粉をまぶす。',
+            'フライパンに油を熱して豚こま団子を3〜4分カリッと焼き、くし切り玉ねぎと冷凍ブロッコリーを加えて2分炒める。',
+            '甘酢ダレを加えてとろみがつくまで絡める。'
+          ],
+          tip: '塊肉不要！豚こまをギュッと丸めるだけで柔らかジューシーな酢豚になります。'
+        },
+        {
+          id: 45, category: 'dinner', title: 'トマト缶＆タバスコの旨辛チキントマト煮込み',
+          time: 15, costNum: 260, cost: '約260円', storage: '',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['洋風', '鉄分・栄養意識', 'ガッツリ'],
+          foods: [['鶏もも肉', 200, 'g', ''], ['冷凍ブロッコリー', 60, 'g', ''], ['カットトマト缶', 150, 'g', ''], ['ピザ用チーズ', 40, 'g', '']],
+          seasonings: [['ケチャップ', 1.5, '', '大さじ'], ['コンソメ', 1, '', '小さじ'], ['バター', 10, 'g', ''], ['ニンニクチューブ', 2, 'cm', ''], ['タバスコ', 5, 'ふり', '']],
+          steps: [
+            'フライパンにバターとニンニクを熱し、一口大の鶏もも肉を皮目から3分焼く。',
+            'トマト缶・ケチャップ・コンソメ・冷凍ブロッコリーを加えてフタをし弱めの中火で6分煮る。',
+            'ピザ用チーズを乗せてフタをし1分半溶かし、タバスコを振って完成。'
+          ],
+          tip: 'トマトのビタミンCとタバスコの刺激が最高！ご飯にもパンにもよく合います。'
+        },
+        {
+          id: 46, category: 'dinner', title: '牛こま＆厚揚げの焼肉のたれプルコギ風',
+          time: 10, costNum: 265, cost: '約265円', storage: '',
+          isYakiniku: true, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['焼肉のたれ', '韓国', '鉄分・栄養意識'],
+          foods: [['牛こま切れ肉', 130, 'g', ''], ['厚揚げ', 150, 'g', ''], ['冷凍ほうれん草', 50, 'g', ''], ['玉ねぎ', 0.25, '個', '']],
+          seasonings: [['焼肉のたれ', 2.5, '', '大さじ'], ['コチュジャン', 1, '', '小さじ'], ['ごま油', 1, '', '小さじ']],
+          steps: [
+            'フライパンにごま油を熱し、牛こま肉・薄切り玉ねぎ・一口大の厚揚げを中火で3分炒める。',
+            '凍ったままの冷凍ほうれん草・焼肉のたれ・コチュジャンを加えて水気を飛ばしながら2分炒め合わせる。'
+          ],
+          tip: '牛肉＋厚揚げ＋ほうれん草で鉄分最強クラスのガッツリおかず！'
+        },
+
+        // ==================== 作り置きおかず（8品） ====================
+        {
+          id: 47, category: 'prep', title: '万能甘辛そぼろ（焼肉のたれ＋コチュジャン）',
+          time: 8, costNum: 135, cost: '約135円/食', storage: '冷蔵4日 / 冷凍3週間',
+          isYakiniku: true, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['焼肉のたれ', '時短', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['牛豚合いびき肉', 100, 'g', '']],
+          seasonings: [['焼肉のたれ', 1.5, '', '大さじ'], ['コチュジャン', 1, '', '小さじ'], ['生姜チューブ', 1, 'cm', '']],
+          steps: [
+            'フライパンにすべての材料を入れて火をつける前によく混ぜる。',
+            '中火にかけ、菜箸で絶えずほぐしながら汁気がほぼなくなるまで5分炒り煮にし、小分け保存する。'
+          ],
+          tip: '朝のそぼろ丼・弁当のっけ弁・うどんの具と使い道無限大！3〜4倍でまとめて仕込むのがおすすめ。'
+        },
+        {
+          id: 48, category: 'prep', title: '焼肉だれ下味冷凍豚こま',
+          time: 5, costNum: 150, cost: '約150円/食', storage: '冷凍3週間',
+          isYakiniku: true, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['焼肉のたれ', '時短', 'お弁当OK'],
+          foods: [['豚こま切れ肉（または牛こま）', 120, 'g', '']],
+          seasonings: [['焼肉のたれ', 2, '', '大さじ'], ['ごま油', 1, '', '小さじ'], ['ニンニクチューブ', 1, 'cm', ''], ['片栗粉', 1, '', '小さじ']],
+          steps: [
+            'ジッパー保存袋に肉とすべての調味料を入れてよく揉み込み、空気を抜いて平らにして冷凍する。',
+            '食べるときは半解凍し、もやし・キャベツ・冷凍小松菜と一緒にフライパンで4〜5分炒めるだけ！'
+          ],
+          tip: '片栗粉を混ぜておくと解凍してもお肉がプルッと柔らか！'
+        },
+        {
+          id: 49, category: 'prep', title: '牛豚合いびき＆トマトのドライカレー',
+          time: 14, costNum: 165, cost: '約165円/食', storage: '冷蔵4日 / 冷凍3週間',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: true, ironBadge: true,
+          tags: ['カレー', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['牛豚合いびき肉', 100, 'g', ''], ['玉ねぎ', 0.25, '個', ''], ['カットトマト缶', 100, 'g', ''], ['冷凍ほうれん草', 40, 'g', '']],
+          seasonings: [['カレールー（刻む）', 1, 'かけ', ''], ['ケチャップ', 1, '', '大さじ'], ['ナツメグ', 2, 'ふり', ''], ['バター', 8, 'g', '']],
+          steps: [
+            'フライパンにバターを熱し、みじん切り玉ねぎと合いびき肉・ナツメグを中火で4分炒める。',
+            'トマト缶・刻んだカレールー・ケチャップ・冷凍ほうれん草を加え、水分が飛ぶまで4〜5分炒め煮にし、小分け保存する。'
+          ],
+          tip: '弁当ドライカレー・チーズ焼きカレー・カレートースト・カレーうどんに大活躍！'
+        },
+        {
+          id: 50, category: 'prep', title: '冷凍ほうれん草入り濃厚ミートソース',
+          time: 15, costNum: 155, cost: '約155円/食', storage: '冷蔵4日 / 冷凍3週間',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['洋風', '鉄分・栄養意識'],
+          foods: [['牛豚合いびき肉', 80, 'g', ''], ['玉ねぎ', 0.25, '個', ''], ['カットトマト缶', 100, 'g', ''], ['冷凍ほうれん草', 30, 'g', '']],
+          seasonings: [['ケチャップ', 1, '', '大さじ'], ['醤油', 1, '', '小さじ'], ['砂糖', 1, '', '小さじ'], ['コンソメ', 0.5, '', '小さじ'], ['バター', 5, 'g', ''], ['ナツメグ', 2, 'ふり', '']],
+          steps: [
+            'フライパンにバターを熱し、みじん切り玉ねぎと合いびき肉・ナツメグを中火で4分炒める。',
+            'トマト缶・冷凍ほうれん草・残りの調味料をすべて入れ、中弱火で8分ほどとろみがつくまで煮詰めて小分け保存する。'
+          ],
+          tip: '4倍（トマト缶1缶まるごと）で作るのがベスト！パスタ・ドリア・ボロネーゼうどん（ID62）に使えます。'
+        },
+        {
+          id: 51, category: 'prep', title: 'めんつゆ＆白だし味玉',
+          time: 12, costNum: 40, cost: '約40円/個', storage: '冷蔵4日',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['節約', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['卵（冷蔵庫から出したて）', 2, '個', '']],
+          seasonings: [['めんつゆ（3倍濃縮）', 1.5, '', '大さじ'], ['白だし', 1.5, '', '小さじ'], ['水', 1.5, '', '大さじ'], ['砂糖', 0.5, '', '小さじ']],
+          steps: [
+            '沸騰した湯に冷蔵庫から出したての卵を入れ、中火でちょうど7分茹でてすぐ冷水で冷やし殻をむく。',
+            'ポリ袋に調味料すべてと卵を入れ、空気を抜いて口を縛り冷蔵庫で半日以上漬ける。'
+          ],
+          tip: '2〜3倍（4〜6個）で作るのがおすすめ！朝ごはん・弁当のすき間・うどんのトッピングに大活躍。'
+        },
+        {
+          id: 52, category: 'prep', title: '具だくさん豚汁（里芋・こんにゃく・きのこ不使用）',
+          time: 15, costNum: 145, cost: '約145円/食', storage: '冷蔵3日',
+          isYakiniku: false, isToast: false, isSoup: true, isBento: false, isCurry: false, ironBadge: true,
+          tags: ['汁物付き', '和風', '鉄分・栄養意識'],
+          foods: [['豚こま切れ肉', 50, 'g', ''], ['厚揚げ', 50, 'g', ''], ['木綿豆腐', 50, 'g', ''], ['大根', 40, 'g', ''], ['人参', 20, 'g', ''], ['冷凍小松菜', 40, 'g', '']],
+          seasonings: [['水', 250, 'ml', ''], ['味噌', 1, '', '大さじ'], ['白だし', 1, '', '小さじ'], ['ごま油', 0.5, '', '小さじ'], ['生姜チューブ', 0.5, 'cm', '']],
+          steps: [
+            '鍋にごま油と生姜を熱し、豚こま肉といちょう切りの大根・人参を中火で2分炒める。',
+            '水・白だし・一口大の厚揚げと豆腐を加えて沸騰後5〜6分煮る。',
+            '凍ったままの冷凍小松菜を加えて1分煮て、火を止めて味噌を溶かす。'
+          ],
+          tip: '苦手な里芋・きのこを完全除外！3〜4人前まとめて作っておけば、別盛りのご飯と合わせて栄養満点です。'
+        },
+        {
+          id: 53, category: 'prep', title: '豚バラ厚揚げキムチ炒め',
+          time: 10, costNum: 145, cost: '約145円/食', storage: '冷蔵4日',
+          isYakiniku: true, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['焼肉のたれ', '韓国', 'お弁当OK', '鉄分・栄養意識'],
+          foods: [['厚揚げ', 100, 'g', ''], ['豚バラ薄切り肉', 60, 'g', ''], ['白菜キムチ', 40, 'g', '']],
+          seasonings: [['焼肉のたれ', 1, '', '大さじ'], ['ごま油', 0.5, '', '小さじ']],
+          steps: [
+            'フライパンにごま油を熱し、3cm幅の豚バラ肉と2cm角の厚揚げを中火で3分炒める。',
+            'キムチと焼肉のたれを加えて2分炒め合わせ、冷めたら冷蔵保存する。'
+          ],
+          tip: '冷めても味が染みていてお弁当のメインにぴったり！'
+        },
+        {
+          id: 54, category: 'prep', title: '鶏ひき肉ガパオの素',
+          time: 8, costNum: 140, cost: '約140円/食', storage: '冷蔵4日 / 冷凍3週間',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['エスニック', '時短', 'お弁当OK'],
+          foods: [['鶏ひき肉', 100, 'g', ''], ['冷凍小松菜（またはピーマン）', 40, 'g', '']],
+          seasonings: [['オイスターソース', 1, '', '大さじ'], ['醤油', 1, '', '小さじ'], ['砂糖', 1, '', '小さじ'], ['豆板醤', 0.5, '', '小さじ'], ['ニンニクチューブ', 1.5, 'cm', ''], ['ごま油', 1, '', '小さじ']],
+          steps: [
+            'フライパンにごま油・ニンニク・豆板醤を熱し、鶏ひき肉を中火で3分炒める。',
+            '冷凍小松菜・オイスターソース・醤油・砂糖を加えて水気が飛ぶまで2分炒め、小分け保存する。'
+          ],
+          tip: '温めてご飯に乗せ、目玉焼きか味玉を添えるだけで即席ガパオライスが完成します！'
+        },
+
+        // ==================== 作り置きうどん（8品） ====================
+        {
+          id: 55, category: 'udon', title: '豚キムチ＆小松菜うどん',
+          time: 6, costNum: 190, cost: '約190円/食', storage: '冷凍2週間',
+          isYakiniku: true, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['焼肉のたれ', '時短', '鉄分・栄養意識'],
+          foods: [['冷凍うどん', 1, '玉', ''], ['豚こま切れ肉', 80, 'g', ''], ['白菜キムチ', 50, 'g', ''], ['冷凍小松菜', 40, 'g', '']],
+          seasonings: [['焼肉のたれ', 1.5, '', '大さじ'], ['ごま油', 1, '', '小さじ']],
+          prepSteps: [
+            'レンジ対応タッパー（または保存袋）の底に凍ったままの冷凍うどんを入れる。',
+            '豚こま肉に焼肉のたれとごま油を揉み込み、うどんの上に重ならないよう平らに広げる。',
+            '白菜キムチと冷凍小松菜を乗せ、フタをしてそのまま冷凍保存する（約2週間OK）。'
+          ],
+          eatSteps: [
+            'フタをずらして乗せ（袋なら耐熱皿に出してふんわりラップ）、600Wのレンジで6分〜6分半加熱する。',
+            '豚肉に火が通っていることを確認し、底からよく混ぜて完成！'
+          ],
+          tip: '仕上げにピザ用チーズや卵黄を落とすと背徳感MAXの旨辛うどんになります！'
+        },
+        {
+          id: 56, category: 'udon', title: 'カレールー牛豚カレーうどんの素',
+          time: 10, costNum: 175, cost: '約175円/食', storage: '冷蔵4日 / 冷凍3週間',
+          isYakiniku: false, isToast: false, isSoup: true, isBento: false, isCurry: true, ironBadge: true,
+          tags: ['カレー', '汁物付き', '鉄分・栄養意識'],
+          foods: [['冷凍うどん（食べる時用）', 1, '玉', ''], ['牛豚合いびき肉（または豚こま）', 80, 'g', ''], ['玉ねぎ', 0.25, '個', '']],
+          seasonings: [['水', 180, 'ml', ''], ['カレールー', 1, 'かけ', ''], ['めんつゆ（3倍濃縮）', 1.5, '', '大さじ'], ['砂糖', 0.5, '', '小さじ'], ['ニンニクチューブ', 1, 'cm', '']],
+          prepSteps: [
+            'フライパンで薄切り玉ねぎと肉・ニンニクを中火で3分炒める。',
+            '水・めんつゆ・砂糖を加えて沸騰させ、火を止めてカレールーを溶かし弱火で2分煮詰めて「カレーうどんの素」を作る。',
+            '粗熱を取って1食分ずつ小分けし、冷蔵（4日）または冷凍（3週間）保存する。'
+          ],
+          eatSteps: [
+            '耐熱の丼に凍ったままの冷凍うどんと「カレーうどんの素」を入れ、ふんわりラップをして600Wで5分（冷蔵の素なら4分）加熱してよく混ぜる。'
+          ],
+          tip: '3〜4倍でまとめて仕込むと超ラク！チーズを乗せてチーズカレーうどんにするのも絶品です。'
+        },
+        {
+          id: 57, category: 'udon', title: '濃厚ジャージャーうどん',
+          time: 10, costNum: 170, cost: '約170円/食', storage: '冷蔵5日 / 冷凍3週間',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['中華', '時短', '鉄分・栄養意識'],
+          foods: [['冷凍うどん（食べる時用）', 1, '玉', ''], ['牛豚合いびき肉', 90, 'g', '']],
+          seasonings: [['味噌', 1, '', '大さじ'], ['砂糖', 2, '', '小さじ'], ['コチュジャン', 1, '', '小さじ'], ['豆板醤', 0.5, '', '小さじ'], ['水', 2, '', '大さじ'], ['ごま油', 1, '', '小さじ']],
+          prepSteps: [
+            'フライパンにごま油と豆板醤を熱し、合いびき肉を中火で3分炒める。',
+            '味噌・砂糖・コチュジャン・水を加えて汁気がほぼなくなるまで3分炒り煮にし、小分けして冷蔵（5日）または冷凍（3週間）保存する。'
+          ],
+          eatSteps: [
+            '冷凍うどんを600Wのレンジで3分半加熱して器に盛る。',
+            '温めた肉味噌をたっぷり乗せ、お好みで温玉を添えてよく混ぜて食べる。'
+          ],
+          tip: 'この肉味噌はご飯に乗せても最高！4人前まとめて作っておくと1週間ラクできます。'
+        },
+        {
+          id: 58, category: 'udon', title: '白だしバター醤油うどん',
+          time: 5, costNum: 185, cost: '約185円/食', storage: '冷凍2週間',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['和風', '時短', '鉄分・栄養意識'],
+          foods: [['冷凍うどん', 1, '玉', ''], ['豚バラ薄切り肉', 70, 'g', ''], ['冷凍ほうれん草', 50, 'g', '']],
+          seasonings: [['白だし', 1.5, '', '大さじ'], ['醤油', 1, '', '小さじ'], ['バター', 10, 'g', ''], ['黒こしょう', null, '少々', '']],
+          prepSteps: [
+            'レンジ対応タッパーに凍ったままの冷凍うどんを入れ、3cm幅の豚バラ肉を広げて白だしと醤油をかける。',
+            '凍ったままの冷凍ほうれん草とバターを乗せ、フタをしてそのまま冷凍保存する（約2週間OK）。'
+          ],
+          eatSteps: [
+            'フタをずらして乗せ、600Wのレンジで6分加熱する。',
+            '豚肉に火が通ったら、溶けたバターと白だしを全体によく絡めて黒こしょうを振る。'
+          ],
+          tip: '仕込み5分！白だし×バターの香ばしさにほうれん草の鉄分もプラスできる優秀ストック。'
+        },
+        {
+          id: 59, category: 'udon', title: '豆乳担々風うどん',
+          time: 8, costNum: 175, cost: '約175円/食', storage: '冷蔵4日 / 冷凍3週間',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['中華', '時短', '鉄分・栄養意識'],
+          foods: [['冷凍うどん（食べる時用）', 1, '玉', ''], ['豚ひき肉', 80, 'g', '']],
+          seasonings: [['豆板醤（肉用）', 0.5, '', '小さじ'], ['味噌（肉用）', 1.5, '', '小さじ'], ['調整豆乳（タレ用）', 3, '', '大さじ'], ['マヨネーズ（タレ用）', 1, '', '大さじ'], ['醤油（タレ用）', 2, '', '小さじ'], ['酢（タレ用）', 1, '', '小さじ'], ['鶏ガラスープの素（タレ用）', 0.5, '', '小さじ']],
+          prepSteps: [
+            'フライパンで豚ひき肉・肉用の豆板醤と味噌を汁気がなくなるまで3分炒めて「ピリ辛そぼろ」を作り、冷蔵（4日）または冷凍（3週間）保存する。'
+          ],
+          eatSteps: [
+            '器にタレ用の調整豆乳・マヨネーズ・醤油・酢・鶏ガラスープの素を入れてよく混ぜる。',
+            '600Wで3分半加熱した冷凍うどんをタレに絡め、温めたピリ辛そぼろを乗せて完成！'
+          ],
+          tip: '朝の飲み物用に買った調整豆乳を使い回せる！練りごま不要の濃厚クリーミー坦々うどんです。'
+        },
+        {
+          id: 60, category: 'udon', title: 'もやしかさ増し塩焼きうどん',
+          time: 6, costNum: 165, cost: '約165円/食', storage: '冷凍2週間',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: false,
+          tags: ['中華', '時短', '節約'],
+          foods: [['冷凍うどん', 1, '玉', ''], ['豚こま切れ肉', 80, 'g', ''], ['もやし', 70, 'g', ''], ['キャベツ', 50, 'g', '']],
+          seasonings: [['鶏ガラスープの素', 1.5, '', '小さじ'], ['塩', 0.2, '', '小さじ'], ['ごま油', 1, '', '大さじ'], ['ニンニクチューブ', 1.5, 'cm', ''], ['黒こしょう', null, 'たっぷり', '']],
+          prepSteps: [
+            'レンジ対応タッパーに凍ったままの冷凍うどんを入れ、もやしとざく切りキャベツを乗せる。',
+            '豚こま肉に鶏ガラスープの素・塩・ごま油・ニンニクを揉み込み、野菜の上に広げて冷凍保存する（約2週間OK）。'
+          ],
+          eatSteps: [
+            'フタをずらして乗せ、600Wのレンジで6分〜6分半加熱する。',
+            '豚肉に火が通ったら底からよく混ぜ、黒こしょうをたっぷり振って完成！'
+          ],
+          tip: '仕上げにポン酢を少し垂らすとさっぱり味変！安くてボリューム満点のズボラ冷凍弁当です。'
+        },
+        {
+          id: 61, category: 'udon', title: 'ポン酢バター豚しゃぶ風うどん',
+          time: 8, costNum: 185, cost: '約185円/食', storage: '冷蔵3日',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['和風', '時短', '鉄分・栄養意識'],
+          foods: [['冷凍うどん（食べる時用）', 1, '玉', ''], ['豚こま切れ肉', 90, 'g', ''], ['冷凍ほうれん草', 50, 'g', '']],
+          seasonings: [['ポン酢', 2, '', '大さじ'], ['めんつゆ（3倍濃縮）', 1, '', '大さじ'], ['バター', 8, 'g', ''], ['ニンニクチューブ', 1, 'cm', '']],
+          prepSteps: [
+            '沸騰したお湯で豚こま肉を2分茹でて水気を切る。冷凍ほうれん草はレンジで40秒解凍して水気を絞る。',
+            'タッパーに豚肉・ほうれん草・ポン酢・めんつゆ・ニンニクを入れて漬け込み、冷蔵保存する（約3日OK）。'
+          ],
+          eatSteps: [
+            '冷凍うどんを600Wのレンジで3分半加熱して器に盛る。',
+            '漬け込んだ豚肉とほうれん草をタレごとかけ、バターを乗せて絡めながら食べる。'
+          ],
+          tip: 'さっぱり食べられて豚肉×ほうれん草の栄養バランスも優秀！'
+        },
+        {
+          id: 62, category: 'udon', title: '合いびきボロネーゼうどん',
+          time: 5, costNum: 195, cost: '約195円/食', storage: '冷凍3週間',
+          isYakiniku: false, isToast: false, isSoup: false, isBento: true, isCurry: false, ironBadge: true,
+          tags: ['洋風', '時短', '鉄分・栄養意識'],
+          foods: [['冷凍うどん', 1, '玉', ''], ['作り置きミートソース（ID50）', 120, 'g', ''], ['ピザ用チーズ', 35, 'g', '']],
+          seasonings: [['バター', 5, 'g', ''], ['タバスコ', 3, 'ふり', '']],
+          prepSteps: [
+            '作り置きミートソース（ID50）を1食分ずつ小分けして冷凍保存しておく（またはタッパーのうどんの上にソースとチーズを乗せてそのまま冷凍してもOK）。'
+          ],
+          eatSteps: [
+            '耐熱の皿に凍ったままの冷凍うどん・ミートソース・バター・ピザ用チーズを乗せる。',
+            'ふんわりラップをして600Wのレンジで5分（冷蔵ソースなら4分）加熱し、タバスコを振ってよく混ぜる。'
+          ],
+          tip: 'モチモチうどんに濃厚ボロネーゼ＆チーズが絡んでパスタ以上の満足感！'
+        }
+      ];
+
+      // App State
+      var state = {
+        category: 'all',
+        search: '',
+        activeFilters: {},
+        favorites: [],
+        checkedIngs: {},
+        customRecipes: [],
+        currentModalId: null,
+        multiplier: 1,
+        deleteArmedId: null
+      };
+
+      function getAllRecipes() {
+        return state.customRecipes.concat(BASE_RECIPES);
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object') {
+            if (Array.isArray(saved.favorites)) state.favorites = saved.favorites;
+            if (saved.checkedIngs && typeof saved.checkedIngs === 'object') state.checkedIngs = saved.checkedIngs;
+            if (Array.isArray(saved.customRecipes)) state.customRecipes = saved.customRecipes;
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            favorites: state.favorites,
+            checkedIngs: state.checkedIngs,
+            customRecipes: state.customRecipes
+          }));
+        } catch (e) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        var wrap = document.getElementById('toast-wrap');
+        var el = document.createElement('div');
+        el.className = 'toast-msg';
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(function () { el.classList.add('show'); }, 15);
+        setTimeout(function () {
+          el.classList.remove('show');
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250);
+        }, 2500);
+      }
+
+      function formatAmount(ing, mult) {
+        var amount = ing[1];
+        var unit = ing[2] || '';
+        var prefix = ing[3] || '';
+        if (amount === null || typeof amount !== 'number' || isNaN(amount)) return unit;
+        var val = Math.round(amount * mult * 100) / 100;
+        var numStr = String(val);
+        if (unit === '個' || unit === '束' || unit === 'かけ') {
+          if (val === 0.25) numStr = '1/4';
+          else if (val === 0.5) numStr = '1/2';
+          else if (val === 0.75) numStr = '3/4';
+          else if (val === 1.5) numStr = '1と1/2';
+        }
+        return prefix ? (prefix + numStr + unit) : (numStr + unit);
+      }
+
+      function getCatMeta(catId) {
+        for (var i = 0; i < CATEGORIES.length; i++) {
+          if (CATEGORIES[i].id === catId) return CATEGORIES[i];
+        }
+        return CATEGORIES[0];
+      }
+
+      function getFilteredRecipes() {
+        var all = getAllRecipes();
+        var q = state.search.trim().toLowerCase();
+        return all.filter(function (r) {
+          if (state.category === 'fav') {
+            if (state.favorites.indexOf(r.id) === -1) return false;
+          } else if (state.category !== 'all' && r.category !== state.category) {
+            return false;
+          }
+
+          if (state.activeFilters.iron && !r.ironBadge) return false;
+          if (state.activeFilters.yakiniku && !r.isYakiniku) return false;
+          if (state.activeFilters.curry && !r.isCurry) return false;
+          if (state.activeFilters.toast && !r.isToast) return false;
+          if (state.activeFilters.soup && !r.isSoup) return false;
+          if (state.activeFilters.bento && !r.isBento) return false;
+          if (state.activeFilters.custom && !r.isCustom) return false;
+
+          if (q) {
+            var parts = [r.title].concat(r.tags || []);
+            (r.foods || []).forEach(function (f) { parts.push(f[0]); });
+            (r.seasonings || []).forEach(function (s) { parts.push(s[0]); });
+            if (parts.join(' ').toLowerCase().indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTabs() {
+        var all = getAllRecipes();
+        document.getElementById('total-count-pill').textContent = '全' + all.length + '品';
+
+        var nav = document.getElementById('cat-tabs');
+        nav.innerHTML = '';
+        CATEGORIES.forEach(function (cat) {
+          var count = 0;
+          if (cat.id === 'all') count = all.length;
+          else if (cat.id === 'fav') count = state.favorites.length;
+          else count = all.filter(function (r) { return r.category === cat.id; }).length;
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-tab' + (state.category === cat.id ? ' active' : '');
+          btn.innerHTML = '<span>' + cat.icon + ' ' + cat.label + '</span><span class="tab-num">' + count + '</span>';
+          btn.addEventListener('click', function () {
+            state.category = cat.id;
+            renderAll();
+          });
+          nav.appendChild(btn);
+        });
+      }
+
+      function renderChips() {
+        var wrap = document.getElementById('filter-chips');
+        wrap.innerHTML = '';
+        QUICK_FILTERS.forEach(function (f) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-chip' + (state.activeFilters[f.id] ? ' active' : '');
+          btn.textContent = f.label;
+          btn.addEventListener('click', function () {
+            if (state.activeFilters[f.id]) delete state.activeFilters[f.id];
+            else state.activeFilters[f.id] = true;
+            renderAll();
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderGrid() {
+        var list = getFilteredRecipes();
+        var grid = document.getElementById('recipe-grid');
+        var empty = document.getElementById('empty-state');
+        var countEl = document.getElementById('result-count');
+        var resetBtn = document.getElementById('reset-filters-btn');
+
+        countEl.textContent = list.length + '品 表示中';
+        var hasFilter = state.search.trim().length > 0 || Object.keys(state.activeFilters).length > 0 || state.category !== 'all';
+        resetBtn.classList.toggle('show', hasFilter);
+
+        if (list.length === 0) {
+          grid.innerHTML = '';
+          empty.classList.add('show');
+          return;
+        }
+        empty.classList.remove('show');
+
+        var html = '';
+        list.forEach(function (r) {
+          var isFav = state.favorites.indexOf(r.id) !== -1;
+          var cat = getCatMeta(r.category);
+          html += '<article class="recipe-card' + (r.isCustom ? ' is-custom-card' : '') + '" data-open="' + r.id + '">' +
+            '<div>' +
+              '<div class="card-top">' +
+                '<div class="badge-row">' +
+                  (r.isCustom ? '<span class="badge badge-custom">✨ オリジナル</span>' : '') +
+                  '<span class="badge badge-' + r.category + '">' + cat.icon + ' ' + cat.label + '</span>' +
+                  (r.ironBadge ? '<span class="badge badge-iron">★ 鉄分・栄養意識</span>' : '') +
+                '</div>' +
+                '<button type="button" class="fav-btn-card" data-fav="' + r.id + '" aria-label="お気に入り">' + (isFav ? '❤️' : '🤍') + '</button>' +
+              '</div>' +
+              '<h2 class="card-title">' + escapeHtml(r.title) + '</h2>' +
+              '<div class="tag-row">' + (r.tags || []).slice(0, 3).map(function (t) { return '<span class="tag-pill">#' + escapeHtml(t) + '</span>'; }).join('') + '</div>' +
+            '</div>' +
+            '<div class="card-footer">' +
+              '<div class="card-meta-left">' +
+                '<span>⏱ ' + r.time + '分</span>' +
+                '<span class="cost-text">💰 ' + escapeHtml(r.cost) + '</span>' +
+              '</div>' +
+              '<span class="link-more">作り方 →</span>' +
+            '</div>' +
+          '</article>';
+        });
+        grid.innerHTML = html;
+
+        grid.querySelectorAll('[data-open]').forEach(function (card) {
+          card.addEventListener('click', function (e) {
+            if (e.target.closest('[data-fav]')) return;
+            openRecipeModal(Number(card.getAttribute('data-open')));
+          });
+        });
+
+        grid.querySelectorAll('[data-fav]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            toggleFavorite(Number(btn.getAttribute('data-fav')));
+          });
+        });
+      }
+
+      function renderAll() {
+        renderTabs();
+        renderChips();
+        renderGrid();
+      }
+
+      function toggleFavorite(id) {
+        var idx = state.favorites.indexOf(id);
+        if (idx !== -1) {
+          state.favorites.splice(idx, 1);
+          showToast('お気に入りから外しました');
+        } else {
+          state.favorites.push(id);
+          showToast('❤️ お気に入りに登録しました！');
+        }
+        saveState();
+        renderTabs();
+        renderGrid();
+        if (state.currentModalId === id) renderModalBody();
+      }
+
+      function findRecipeById(id) {
+        var all = getAllRecipes();
+        for (var i = 0; i < all.length; i++) {
+          if (all[i].id === id) return all[i];
+        }
+        return null;
+      }
+
+      function openRecipeModal(id) {
+        state.currentModalId = id;
+        state.multiplier = 1;
+        state.deleteArmedId = null;
+        renderModalBody();
+        document.getElementById('recipe-modal').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeRecipeModal() {
+        document.getElementById('recipe-modal').classList.remove('open');
+        document.body.style.overflow = '';
+        state.currentModalId = null;
+        state.deleteArmedId = null;
+      }
+
+      function buildIngGroupHtml(label, items, offset, checkedList) {
+        if (!items || items.length === 0) return '';
+        var rows = items.map(function (ing, i) {
+          var gIdx = offset + i;
+          var checked = checkedList.indexOf(gIdx) !== -1;
+          return '<li class="ing-item' + (checked ? ' checked' : '') + '" data-ing-idx="' + gIdx + '">' +
+            '<div class="ing-left">' +
+              '<span class="ing-checkbox">' + (checked ? '✓' : '') + '</span>' +
+              '<span class="ing-name">' + escapeHtml(ing[0]) + '</span>' +
+            '</div>' +
+            '<span class="ing-amount">' + escapeHtml(formatAmount(ing, state.multiplier)) + '</span>' +
+          '</li>';
+        }).join('');
+        return '<div class="ing-group-label">' + label + '</div><ul class="ing-list">' + rows + '</ul>';
+      }
+
+      function renderModalBody() {
+        var r = findRecipeById(state.currentModalId);
+        if (!r) return;
+
+        var cat = getCatMeta(r.category);
+        var isFav = state.favorites.indexOf(r.id) !== -1;
+        var checkedList = state.checkedIngs[r.id] || [];
+
+        document.getElementById('modal-badges').innerHTML =
+          (r.isCustom ? '<span class="badge badge-custom">✨ オリジナル</span>' : '') +
+          '<span class="badge badge-' + r.category + '">' + cat.icon + ' ' + cat.label + '</span>' +
+          (r.ironBadge ? '<span class="badge badge-iron">★ 鉄分・栄養意識</span>' : '');
+        document.getElementById('modal-title').textContent = r.title;
+        document.getElementById('modal-meta').innerHTML =
+          '<span>⏱ 調理目安：約' + r.time + '分</span>' +
+          '<span class="cost-text">💰 目安食費：' + escapeHtml(r.cost) + '</span>';
+
+        var favBtn = document.getElementById('modal-fav-btn');
+        favBtn.className = 'btn-fav-modal' + (isFav ? ' is-fav' : '');
+        favBtn.textContent = isFav ? '❤️ お気に入り済み' : '🤍 お気に入り登録';
+
+        var delBtn = document.getElementById('modal-del-btn');
+        if (r.isCustom) {
+          delBtn.style.display = 'inline-block';
+          delBtn.textContent = state.deleteArmedId === r.id ? '⚠️ 本当に削除する' : '🗑️ 削除';
+        } else {
+          delBtn.style.display = 'none';
+        }
+
+        var storageEl = document.getElementById('modal-storage');
+        if (r.storage) {
+          storageEl.style.display = 'inline-block';
+          storageEl.textContent = '❄️ 保存目安：' + r.storage;
+        } else {
+          storageEl.style.display = 'none';
+        }
+
+        document.getElementById('modal-servings-label').textContent = '🥕 材料（' + state.multiplier + '人前）';
+        document.querySelectorAll('.mult-btn').forEach(function (btn) {
+          btn.classList.toggle('active', Number(btn.getAttribute('data-mult')) === state.multiplier);
+        });
+
+        var ingWrap = document.getElementById('modal-ingredients');
+        ingWrap.innerHTML =
+          buildIngGroupHtml('🥬 食材', r.foods, 0, checkedList) +
+          buildIngGroupHtml('🧂 調味料', r.seasonings, (r.foods || []).length, checkedList);
+
+        ingWrap.querySelectorAll('[data-ing-idx]').forEach(function (li) {
+          li.addEventListener('click', function () {
+            var idx = Number(li.getAttribute('data-ing-idx'));
+            var arr = (state.checkedIngs[r.id] || []).slice();
+            var pos = arr.indexOf(idx);
+            if (pos !== -1) arr.splice(pos, 1);
+            else arr.push(idx);
+            state.checkedIngs[r.id] = arr;
+            saveState();
+            renderModalBody();
+          });
+        });
+
+        var stepsWrap = document.getElementById('modal-steps');
+        if (r.prepSteps && r.prepSteps.length > 0 && r.eatSteps && r.eatSteps.length > 0) {
+          stepsWrap.innerHTML =
+            '<div style="margin-bottom:14px;">' +
+              '<h3 class="section-h3" style="color:#7dd3fc;">📦 仕込み・保存ステップ</h3>' +
+              '<ol class="step-list">' + r.prepSteps.map(function (st, idx) {
+                return '<li class="step-item prep-style"><span class="step-num">' + (idx + 1) + '</span><span>' + escapeHtml(st) + '</span></li>';
+              }).join('') + '</ol>' +
+            '</div>' +
+            '<div>' +
+              '<h3 class="section-h3" style="color:#fdba74;">🔥 食べる時のレンチン／仕上げ</h3>' +
+              '<ol class="step-list">' + r.eatSteps.map(function (st, idx) {
+                return '<li class="step-item eat-style"><span class="step-num">' + (idx + 1) + '</span><span>' + escapeHtml(st) + '</span></li>';
+              }).join('') + '</ol>' +
+            '</div>';
+        } else {
+          stepsWrap.innerHTML =
+            '<h3 class="section-h3">🔥 作り方</h3>' +
+            '<ol class="step-list">' + (r.steps || []).map(function (st, idx) {
+              return '<li class="step-item"><span class="step-num">' + (idx + 1) + '</span><span>' + escapeHtml(st) + '</span></li>';
+            }).join('') + '</ol>';
+        }
+
+        document.getElementById('modal-tip').textContent = r.tip || 'お好みで黒こしょうやマヨネーズを足して味変を楽しんでください！';
+      }
+
+      // =========================================================================
+      // AI Recipe Generator (Gemini API)
+      // =========================================================================
+      async function fetchWithBackoff(url, options, maxRetries) {
+        var delay = 1000;
+        for (var attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            var res = await fetch(url, options);
+            if (res.ok) return res;
+            if (res.status !== 429 && res.status < 500) {
+              throw new Error('HTTP ' + res.status);
+            }
+          } catch (err) {
+            if (attempt === maxRetries) throw err;
+          }
+          await new Promise(function (resolve) { setTimeout(resolve, delay); });
+          delay *= 2;
+        }
+        throw new Error('通信に失敗しました');
+      }
+
+      async function generateRecipeWithGemini() {
+        var activeKey = getSavedApiKey();
+        var dishInput = document.getElementById('ai-dish-input');
+        var dishName = dishInput.value.trim();
+        var noteText = document.getElementById('ai-note-input').value.trim();
+        var category = document.getElementById('ai-category-select').value;
+        var errorBox = document.getElementById('ai-error-box');
+        errorBox.classList.remove('show');
+
+        if (!dishName) {
+          errorBox.textContent = '作りたい料理名や食材を入力してください（例：豚バラ大根、ガーリックチャーハン）';
+          errorBox.classList.add('show');
+          dishInput.focus();
+          return;
+        }
+
+        var selectedPrefs = [];
+        document.querySelectorAll('#ai-pref-chips .ai-chip.active').forEach(function (c) {
+          selectedPrefs.push(c.getAttribute('data-pref'));
+        });
+        if (noteText) selectedPrefs.push(noteText);
+
+        var formWrap = document.getElementById('ai-form-wrap');
+        var loadingBox = document.getElementById('ai-loading-box');
+        formWrap.style.display = 'none';
+        loadingBox.classList.add('show');
+
+        var systemPrompt = [
+          'あなたは大学生一人暮らし向けの節約・時短料理研究家です。以下のルールを100%厳守して、1人前の正確なレシピをJSON形式で作成してください。',
+          '【好み】お肉（豚こま・牛こま・豚バラ・合いびき・鶏もも/ひき）・唐揚げ・濃い味・ピリ辛・チーズ・マヨ・バター・ご飯派。',
+          '【使用OKな調味料】焼肉のたれ（大歓迎）、さしすせそ（砂糖・塩・酢・醤油・味噌）、カレー粉、カレールー、ケチャップ、マヨネーズ、コチュジャン、豆板醤、白だし、鶏ガラスープの素、ナツメグ、ポン酢、タバスコ、バター、めんつゆ、ラー油、オイスターソース、ごま油、コンソメ、キムチ、チーズ、味の素、ニンニク/生姜チューブ、片栗粉、黒こしょう、サラダ油。',
+          '【絶対NG食材・料理】魚・魚介・ツナ缶・ちくわ・魚肉ソーセージ、きのこ類、ナス、里芋、ヨーグルト、鍋物、ペペロンチーノ、甘い朝ごはん、お粥・雑炊・スンドゥブ・汁かけご飯。',
+          '【ルール】1食200〜300円目安。冷凍ほうれん草・冷凍小松菜・冷凍ブロッコリー・卵・厚揚げ・トマト缶などを自然に活用。morningは軽め＆別盛り。udonまたはprepはprepStepsとeatStepsとstorageを記載。'
+        ].join('\n');
+
+        var userQuery = '料理名・食材：「' + dishName + '」\nカテゴリー：' + category + '\n要望：' + (selectedPrefs.length > 0 ? selectedPrefs.join('、') : '特になし');
+
+        var responseSchema = {
+          type: 'OBJECT',
+          properties: {
+            title: { type: 'STRING' },
+            time: { type: 'INTEGER' },
+            costNum: { type: 'INTEGER' },
+            storage: { type: 'STRING' },
+            isYakiniku: { type: 'BOOLEAN' },
+            isToast: { type: 'BOOLEAN' },
+            isSoup: { type: 'BOOLEAN' },
+            isBento: { type: 'BOOLEAN' },
+            isCurry: { type: 'BOOLEAN' },
+            ironBadge: { type: 'BOOLEAN' },
+            tags: { type: 'ARRAY', items: { type: 'STRING' } },
+            foods: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  name: { type: 'STRING' },
+                  amount: { type: 'NUMBER', nullable: true },
+                  unit: { type: 'STRING' },
+                  prefix: { type: 'STRING' }
+                },
+                required: ['name', 'unit', 'prefix']
+              }
+            },
+            seasonings: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  name: { type: 'STRING' },
+                  amount: { type: 'NUMBER', nullable: true },
+                  unit: { type: 'STRING' },
+                  prefix: { type: 'STRING' }
+                },
+                required: ['name', 'unit', 'prefix']
+              }
+            },
+            steps: { type: 'ARRAY', items: { type: 'STRING' } },
+            prepSteps: { type: 'ARRAY', items: { type: 'STRING' } },
+            eatSteps: { type: 'ARRAY', items: { type: 'STRING' } },
+            tip: { type: 'STRING' }
+          },
+          required: ['title', 'time', 'costNum', 'foods', 'seasonings', 'steps', 'tip']
+        };
+
+        var payload = {
+          contents: [{ parts: [{ text: userQuery }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: responseSchema
+          }
+        };
+
+        var apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(activeKey);
+
+        try {
+          var response = await fetchWithBackoff(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }, 2);
+
+          var result = await response.json();
+          var text = result && result.candidates && result.candidates[0] &&
+            result.candidates[0].content && result.candidates[0].content.parts &&
+            result.candidates[0].content.parts[0] && result.candidates[0].content.parts[0].text;
+
+          if (!text) throw new Error('レシピデータの取得に失敗しました');
+
+          var data = JSON.parse(text);
+          var newId = Date.now();
+
+          var mapIng = function (arr) {
+            return (arr || []).map(function (item) {
+              return [
+                item.name || '材料',
+                typeof item.amount === 'number' ? item.amount : null,
+                item.unit || '',
+                item.prefix || ''
+              ];
+            });
+          };
+
+          var newRecipe = {
+            id: newId,
+            isCustom: true,
+            category: category,
+            title: data.title || dishName,
+            time: Number(data.time) || 10,
+            costNum: Number(data.costNum) || 220,
+            cost: '約' + (Number(data.costNum) || 220) + '円',
+            storage: data.storage || '',
+            isYakiniku: !!data.isYakiniku,
+            isToast: !!data.isToast,
+            isSoup: !!data.isSoup,
+            isBento: !!data.isBento,
+            isCurry: !!data.isCurry,
+            ironBadge: !!data.ironBadge,
+            tags: Array.isArray(data.tags) && data.tags.length > 0 ? data.tags.slice(0, 4) : ['オリジナル'],
+            foods: mapIng(data.foods),
+            seasonings: mapIng(data.seasonings),
+            steps: Array.isArray(data.steps) ? data.steps : [],
+            prepSteps: Array.isArray(data.prepSteps) ? data.prepSteps : [],
+            eatSteps: Array.isArray(data.eatSteps) ? data.eatSteps : [],
+            tip: data.tip || ''
+          };
+
+          state.customRecipes.unshift(newRecipe);
+          saveState();
+          renderAll();
+
+          loadingBox.classList.remove('show');
+          formWrap.style.display = 'flex';
+          dishInput.value = '';
+          document.getElementById('ai-note-input').value = '';
+          document.querySelectorAll('#ai-pref-chips .ai-chip.active').forEach(function (c) {
+            c.classList.remove('active');
+          });
+          document.getElementById('ai-modal').classList.remove('open');
+
+          showToast('✨ オリジナルレシピを作成・保存しました！');
+          openRecipeModal(newId);
+        } catch (err) {
+          loadingBox.classList.remove('show');
+          formWrap.style.display = 'flex';
+          if (!activeKey) {
+            document.getElementById('ai-nokey-banner').classList.add('show');
+          }
+          errorBox.textContent = '作成に失敗しました。GitHub Pages等で開いている場合は「⚙️ 設定」からAPIキーを保存してください。（' + (err.message || '通信エラー') + '）';
+          errorBox.classList.add('show');
+        }
+      }
+
+      // =========================================================================
+      // Gacha
+      // =========================================================================
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function spinGacha() {
+        var prioSoup = document.getElementById('gacha-prio-soup').checked;
+        var prioToast = document.getElementById('gacha-prio-toast').checked;
+        var prioUdon = document.getElementById('gacha-prio-udon').checked;
+        var prioCurry = document.getElementById('gacha-prio-curry').checked;
+        var prioIron = document.getElementById('gacha-prio-iron').checked;
+
+        var resultsEl = document.getElementById('gacha-results');
+        var costBanner = document.getElementById('gacha-cost-banner');
+
+        costBanner.classList.remove('show');
+        resultsEl.innerHTML = '<div style="text-align:center; padding:32px 0; font-weight:900; color:#fdba74;">🎰 今日の最強献立を抽選中...</div>';
+
+        setTimeout(function () {
+          var all = getAllRecipes();
+          var mornings = all.filter(function (r) { return r.category === 'morning'; });
+          var lunches = all.filter(function (r) { return r.category === 'lunch'; });
+          var dinners = all.filter(function (r) { return r.category === 'dinner'; });
+          var udons = all.filter(function (r) { return r.category === 'udon'; });
+
+          function filterIronIfNeeded(pool) {
+            if (prioIron) {
+              var ip = pool.filter(function (r) { return r.ironBadge; });
+              if (ip.length > 0) return ip;
+            }
+            return pool;
+          }
+
+          var mPool = filterIronIfNeeded(mornings);
+          if (prioToast && !prioSoup) mPool = mornings.filter(function (r) { return r.isToast; });
+          else if (prioSoup && !prioToast) mPool = mornings.filter(function (r) { return r.isSoup; });
+          var mPick = pickRandom(mPool.length > 0 ? mPool : mornings);
+
+          function pickCurryAware(pool) {
+            var base = filterIronIfNeeded(pool);
+            if (prioCurry) {
+              var cp = base.filter(function (r) { return r.isCurry; });
+              if (cp.length > 0 && Math.random() < 0.75) return pickRandom(cp);
+            }
+            return pickRandom(base);
+          }
+
+          var lPick = prioUdon ? pickRandom(filterIronIfNeeded(udons)) : pickCurryAware(lunches);
+          var dPick = pickCurryAware(dinners);
+
+          var totalCost = mPick.costNum + lPick.costNum + dPick.costNum;
+          document.getElementById('gacha-total-cost').textContent = '約 ' + totalCost + ' 円';
+          costBanner.classList.add('show');
+
+          var picks = [
+            { label: '🌅 朝ごはん', item: mPick },
+            { label: prioUdon ? '🍜 昼ごはん（うどん作り置き）' : '☀️ 昼ごはん', item: lPick },
+            { label: '🌙 夜ごはん', item: dPick }
+          ];
+
+          resultsEl.innerHTML = picks.map(function (p) {
+            return '<div class="gacha-card" data-gacha-id="' + p.item.id + '">' +
+              '<div style="min-width:0;">' +
+                '<div class="badge-row" style="margin-bottom:4px;">' +
+                  (p.item.isCustom ? '<span class="badge badge-custom">✨ オリジナル</span>' : '') +
+                  '<span class="badge badge-' + p.item.category + '">' + p.label + '</span>' +
+                  (p.item.ironBadge ? '<span class="badge badge-iron">★ 鉄分・栄養意識</span>' : '') +
+                '</div>' +
+                '<div style="font-size:14px; font-weight:900; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + escapeHtml(p.item.title) + '</div>' +
+                '<div style="font-size:11px; color:#94a3b8; font-weight:700; margin-top:2px;">⏱ ' + p.item.time + '分 ・ 💰 ' + escapeHtml(p.item.cost) + '</div>' +
+              '</div>' +
+              '<span style="font-size:12px; font-weight:900; color:#fb923c; flex-shrink:0;">詳細 →</span>' +
+            '</div>';
+          }).join('');
+
+          resultsEl.querySelectorAll('[data-gacha-id]').forEach(function (el) {
+            el.addEventListener('click', function () {
+              var id = Number(el.getAttribute('data-gacha-id'));
+              document.getElementById('gacha-modal').classList.remove('open');
+              openRecipeModal(id);
+            });
+          });
+        }, 260);
+      }
+
+      // =========================================================================
+      // Event Listeners
+      // =========================================================================
+      var searchInput = document.getElementById('search-input');
+      var clearBtn = document.getElementById('clear-search-btn');
+
+      searchInput.addEventListener('input', function () {
+        state.search = searchInput.value;
+        clearBtn.classList.toggle('show', state.search.length > 0);
+        renderGrid();
+      });
+
+      clearBtn.addEventListener('click', function () {
+        state.search = '';
+        searchInput.value = '';
+        clearBtn.classList.remove('show');
+        renderGrid();
+        searchInput.focus();
+      });
+
+      function resetFilters() {
+        state.category = 'all';
+        state.search = '';
+        state.activeFilters = {};
+        searchInput.value = '';
+        clearBtn.classList.remove('show');
+        renderAll();
+      }
+
+      document.getElementById('reset-filters-btn').addEventListener('click', resetFilters);
+      document.getElementById('empty-reset-btn').addEventListener('click', resetFilters);
+
+      // Recipe Modal
+      document.getElementById('close-recipe-modal').addEventListener('click', closeRecipeModal);
+      document.getElementById('recipe-modal').addEventListener('click', function (e) {
+        if (e.target.id === 'recipe-modal') closeRecipeModal();
+      });
+      document.getElementById('modal-fav-btn').addEventListener('click', function () {
+        if (state.currentModalId) toggleFavorite(state.currentModalId);
+      });
+      document.getElementById('modal-del-btn').addEventListener('click', function () {
+        var id = state.currentModalId;
+        if (!id) return;
+        if (state.deleteArmedId !== id) {
+          state.deleteArmedId = id;
+          renderModalBody();
+          return;
+        }
+        state.customRecipes = state.customRecipes.filter(function (r) { return r.id !== id; });
+        state.favorites = state.favorites.filter(function (fid) { return fid !== id; });
+        delete state.checkedIngs[id];
+        saveState();
+        closeRecipeModal();
+        renderAll();
+        showToast('オリジナルレシピを削除しました');
+      });
+      document.querySelectorAll('.mult-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.multiplier = Number(btn.getAttribute('data-mult'));
+          renderModalBody();
+        });
+      });
+
+      // AI Modal
+      function openAiModal() {
+        document.getElementById('ai-error-box').classList.remove('show');
+        var isStandalone = location.protocol === 'https:' && location.hostname.indexOf('github.io') !== -1;
+        var hasKey = !!getSavedApiKey();
+        document.getElementById('ai-nokey-banner').classList.toggle('show', isStandalone && !hasKey);
+        document.getElementById('ai-modal').classList.add('open');
+        setTimeout(function () { document.getElementById('ai-dish-input').focus(); }, 100);
+      }
+      function closeAiModal() {
+        document.getElementById('ai-modal').classList.remove('open');
+      }
+
+      document.getElementById('fab-create-btn').addEventListener('click', openAiModal);
+      document.getElementById('close-ai-modal').addEventListener('click', closeAiModal);
+      document.getElementById('ai-modal').addEventListener('click', function (e) {
+        if (e.target.id === 'ai-modal') closeAiModal();
+      });
+      document.querySelectorAll('#ai-pref-chips .ai-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chip.classList.toggle('active');
+        });
+      });
+      document.getElementById('ai-generate-btn').addEventListener('click', generateRecipeWithGemini);
+      document.getElementById('ai-dish-input').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') generateRecipeWithGemini();
+      });
+
+      // Settings Modal
+      function renderSettingsModal() {
+        var key = getSavedApiKey();
+        var badge = document.getElementById('api-key-status-badge');
+        var input = document.getElementById('api-key-input');
+        if (key) {
+          badge.textContent = '✅ 設定済み';
+          badge.className = 'status-badge ok';
+          input.value = key;
+        } else {
+          badge.textContent = '⚠️ 未設定';
+          badge.className = 'status-badge unset';
+          input.value = '';
+        }
+        document.getElementById('backup-stats-text').textContent =
+          'お気に入り：' + state.favorites.length + '件 ／ AI作成：' + state.customRecipes.length + '件';
+      }
+
+      function openSettingsModal() {
+        renderSettingsModal();
+        document.getElementById('settings-modal').classList.add('open');
+      }
+      function closeSettingsModal() {
+        document.getElementById('settings-modal').classList.remove('open');
+      }
+
+      document.getElementById('open-settings-btn').addEventListener('click', openSettingsModal);
+      document.getElementById('close-settings-modal').addEventListener('click', closeSettingsModal);
+      document.getElementById('settings-modal').addEventListener('click', function (e) {
+        if (e.target.id === 'settings-modal') closeSettingsModal();
+      });
+      document.getElementById('ai-goto-settings-btn').addEventListener('click', function () {
+        closeAiModal();
+        openSettingsModal();
+      });
+      document.getElementById('toggle-key-vis-btn').addEventListener('click', function () {
+        var input = document.getElementById('api-key-input');
+        var btn = document.getElementById('toggle-key-vis-btn');
+        if (input.type === 'password') {
+          input.type = 'text';
+          btn.textContent = '隠す';
+        } else {
+          input.type = 'password';
+          btn.textContent = '表示';
+        }
+      });
+      document.getElementById('save-key-btn').addEventListener('click', function () {
+        var val = document.getElementById('api-key-input').value.trim();
+        if (!val) {
+          showToast('APIキーを入力してください');
+          return;
+        }
+        try {
+          localStorage.setItem(API_KEY_STORAGE, val);
+          renderSettingsModal();
+          showToast('✅ APIキーを端末に保存しました！');
+        } catch (e) {
+          showToast('保存に失敗しました');
+        }
+      });
+      document.getElementById('delete-key-btn').addEventListener('click', function () {
+        try {
+          localStorage.removeItem(API_KEY_STORAGE);
+          renderSettingsModal();
+          showToast('🗑️ APIキーを削除しました');
+        } catch (e) {}
+      });
+
+      // Drink Modal
+      document.getElementById('open-drink-btn').addEventListener('click', function () {
+        document.getElementById('drink-modal').classList.add('open');
+      });
+      document.getElementById('close-drink-modal').addEventListener('click', function () {
+        document.getElementById('drink-modal').classList.remove('open');
+      });
+      document.getElementById('drink-modal').addEventListener('click', function (e) {
+        if (e.target.id === 'drink-modal') document.getElementById('drink-modal').classList.remove('open');
+      });
+
+      // Gacha Modal
+      document.getElementById('open-gacha-btn').addEventListener('click', function () {
+        document.getElementById('gacha-modal').classList.add('open');
+        spinGacha();
+      });
+      document.getElementById('close-gacha-modal').addEventListener('click', function () {
+        document.getElementById('gacha-modal').classList.remove('open');
+      });
+      document.getElementById('gacha-modal').addEventListener('click', function (e) {
+        if (e.target.id === 'gacha-modal') document.getElementById('gacha-modal').classList.remove('open');
+      });
+      document.getElementById('spin-gacha-btn').addEventListener('click', spinGacha);
+
+      // Init
+      generateAppIcon();
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
